@@ -1,41 +1,164 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Semana 6 · PHP, MySQL e CRUD</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Semana 6 do curso Desenvolvimento Web Full Stack: PDO com prepared statements, prevenção de SQL injection, tratamento de erros com try/catch, padrão PRG e exclusão segura.">
+    <title>Semana 6 · PHP, MySQL e CRUD</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <script>(function(){try{var t=localStorage.getItem('curso_php_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}}());</script>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/css/tema.css">
+    <script src="../assets/js/tema.js" defer></script>
+    <script src="../assets/js/dados-curso.js" defer></script>
+    <script src="../assets/js/jogos.js" defer></script>
+    <script src="../assets/js/quiz.js" defer></script>
+</head>
 <body>
-    <header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Curso Full Stack</span></a><nav class="site-nav" aria-label="Navegação principal"><a href="../index.html#sobre">Sobre</a><a href="../index.html#programa">Programa</a><a href="../index.html#projeto">Projeto integrador</a><a class="nav-cta" href="semana-7.html">Próxima semana</a></nav></header>
+    <header class="site-header">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Curso Full Stack</span></a>
+        <nav class="site-nav" aria-label="Navegação principal"><a href="../index.html#sobre">Sobre</a><a href="../index.html#programa">Programa</a><a href="../index.html#projeto">Projeto integrador</a><a class="nav-cta" href="semana-7.html">Próxima semana</a></nav>
+    </header>
     <main>
-        <header class="content-hero"><a class="breadcrumb" href="../index.html#programa">Curso / Semana 6</a><h1>PHP, MySQL e CRUD</h1><p>Conecte o back-end ao banco de dados e implemente as quatro operações fundamentais de uma aplicação.</p></header>
+        <header class="content-hero">
+            <a class="breadcrumb" href="../index.html#programa">Curso / Semana 6</a>
+            <h1>PHP, MySQL e CRUD</h1>
+            <p>Conecte o back-end ao banco de dados com PDO, proteja suas consultas contra SQL Injection e implemente um CRUD completo e seguro.</p>
+        </header>
         <div class="study-layout">
-            <aside class="study-nav" aria-label="Nesta página"><strong>Nesta página</strong><a href="#crud">CRUD</a><a href="#conexao">Conexão</a><a href="#consultas">Consultas</a><a href="#seguranca">Segurança</a><a href="#fluxo">Fluxo completo</a><a href="#pratica">Prática</a></aside>
+            <aside class="study-nav" aria-label="Nesta página">
+                <strong>Nesta página</strong>
+                <a href="#crud">O que é CRUD</a>
+                <a href="#conexao">PDO e try/catch</a>
+                <a href="#seguranca">SQL Injection e Prepared</a>
+                <a href="#prg">PRG e exclusão segura</a>
+                <a href="#simulacao">Simulação CRUD</a>
+                <a href="#revisao">Revisão</a>
+                <a href="#minijogo">Minijogo</a>
+                <a href="#quiz">Quiz</a>
+                <a href="#pratica">Prática</a>
+            </aside>
             <article class="study-article">
-                <section id="crud"><p class="eyebrow">Operações</p><h2>O que significa CRUD</h2><div class="concept-grid"><div class="concept"><strong>Create</strong><p>Criar um novo registro com <code>INSERT</code>.</p></div><div class="concept"><strong>Read</strong><p>Consultar registros com <code>SELECT</code>.</p></div><div class="concept"><strong>Update</strong><p>Atualizar um registro com <code>UPDATE</code>.</p></div><div class="concept"><strong>Delete</strong><p>Excluir um registro com <code>DELETE</code>.</p></div></div></section>
-                <section id="conexao"><p class="eyebrow">PDO</p><h2>Conexão entre PHP e MySQL</h2><p>PDO oferece uma interface consistente para conexão e consultas. Erros devem gerar exceções durante o desenvolvimento.</p><pre><code>&lt;?php
-$pdo = new PDO(
-    'mysql:host=localhost;dbname=meu_projeto;charset=utf8mb4',
-    'root',
-    '',
-    [PDO::ATTR_ERRMODE =&gt; PDO::ERRMODE_EXCEPTION]
-);</code></pre><p>Em produção, credenciais devem ficar em um arquivo de configuração que não seja publicado no repositório.</p></section>
-                <section id="consultas"><p class="eyebrow">Aplicação</p><h2>Cadastro e consulta</h2><pre><code>&lt;?php
-$stmt = $pdo-&gt;prepare(
-    'INSERT INTO tecnologias (nome, categoria) VALUES (?, ?)'
-);
-$stmt-&gt;execute([$nome, $categoria]);
+                <section id="crud">
+                    <p class="eyebrow">Operações</p>
+                    <h2>O que significa CRUD</h2>
+                    <div class="concept-grid">
+                        <div class="concept"><strong>Create</strong><p>Criar um novo registro com <code>INSERT</code>.</p></div>
+                        <div class="concept"><strong>Read</strong><p>Consultar registros com <code>SELECT</code>.</p></div>
+                        <div class="concept"><strong>Update</strong><p>Atualizar um registro existente com <code>UPDATE ... WHERE</code>.</p></div>
+                        <div class="concept"><strong>Delete</strong><p>Excluir um registro com <code>DELETE ... WHERE</code>.</p></div>
+                    </div>
+                </section>
 
-$lista = $pdo-&gt;query(
-    'SELECT id, nome, categoria FROM tecnologias ORDER BY nome'
-)-&gt;fetchAll(PDO::FETCH_ASSOC);</code></pre><h3>Atualização e exclusão</h3><pre><code>&lt;?php
-$stmt = $pdo-&gt;prepare(
-    'UPDATE tecnologias SET nome = ?, categoria = ? WHERE id = ?'
-);
+                <section id="conexao">
+                    <p class="eyebrow">PDO e tratamento de erros</p>
+                    <h2>Conexão segura com <code>try / catch</code></h2>
+                    <p>Usamos <strong>PDO</strong> com <code>ERRMODE_EXCEPTION</code> para capturar falhas em um bloco <code>try / catch</code>. Em produção, registre os detalhes no log do servidor (<code>error_log</code>) e mostre uma mensagem genérica para a pessoa usuária — nunca exiba senhas ou estrutura interna do banco na tela.</p>
+                    <pre><code>&lt;?php
+try {
+    $pdo = new PDO(
+        'mysql:host=localhost;dbname=meu_projeto;charset=utf8mb4',
+        'root',
+        '',
+        [
+            PDO::ATTR_ERRMODE            =&gt; PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE =&gt; PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   =&gt; false,
+        ]
+    );
+} catch (PDOException $e) {
+    error_log('Erro de conexão PDO: ' . $e-&gt;getMessage());
+    http_response_code(500);
+    exit('Não foi possível conectar ao banco de dados no momento.');
+}
+?&gt;</code></pre>
+                </section>
+
+                <section id="seguranca">
+                    <p class="eyebrow">Proteção crítica</p>
+                    <h2>SQL Injection: vulnerável vs seguro (Prepared Statements)</h2>
+                    <p><strong>SQL Injection</strong> acontece quando um valor enviado pelo usuário é colado diretamente dentro do comando SQL, permitindo que o atacante altere a lógica da consulta (por exemplo, digitando <code>' OR '1'='1</code> para ler ou apagar toda a tabela).</p>
+                    <pre><code>&lt;?php
+// ❌ VULNERÁVEL — NUNCA FAÇA ISSO!
+$busca = $_GET['nome'] ?? '';
+$sql = "SELECT * FROM tecnologias WHERE nome = '$busca'";
+$resultado = $pdo-&gt;query($sql)-&gt;fetchAll();
+
+// ✅ SEGURO — Prepared Statement separa o comando SQL dos dados
+$stmt = $pdo-&gt;prepare('SELECT id, nome, categoria FROM tecnologias WHERE nome = ?');
+$stmt-&gt;execute([$busca]);
+$resultado = $stmt-&gt;fetchAll();
+?&gt;</code></pre>
+                    <p>O mesmo princípio vale para <code>INSERT</code>, <code>UPDATE</code> e <code>DELETE</code>:</p>
+                    <pre><code>&lt;?php
+// UPDATE seguro com WHERE obrigatório
+$stmt = $pdo-&gt;prepare('UPDATE tecnologias SET nome = ?, categoria = ? WHERE id = ?');
 $stmt-&gt;execute([$nome, $categoria, $id]);
+?&gt;</code></pre>
+                    <details class="callout-box callout-error">
+                        <summary>Erro comum: esquecer a cláusula WHERE no UPDATE ou DELETE</summary>
+                        <div class="callout-body">
+                            <p>Um <code>DELETE FROM tecnologias;</code> sem <code>WHERE id = ?</code> apaga <strong>todas as linhas da tabela</strong> instantaneamente. Sempre valide o ID e revise a cláusula <code>WHERE</code>.</p>
+                        </div>
+                    </details>
+                </section>
 
-$stmt = $pdo-&gt;prepare('DELETE FROM tecnologias WHERE id = ?');
-$stmt-&gt;execute([$id]);</code></pre></section>
-                <section id="seguranca"><p class="eyebrow">Proteção</p><h2>Consultas preparadas</h2><p>Valores recebidos nunca devem ser concatenados diretamente ao SQL. Consultas preparadas separam o comando dos dados e ajudam a prevenir injeção de SQL.</p><div class="note"><strong>Antes de alterar ou excluir:</strong> valide o identificador, confirme se o registro existe e verifique se o usuário possui autorização.</div></section>
-                <section id="fluxo"><p class="eyebrow">Integração</p><h2>O caminho de uma operação CRUD</h2><p>Uma operação começa na interface, passa pelo PHP e chega ao MySQL. Depois, o resultado retorna à aplicação para que a pessoa usuária receba uma confirmação ou possa corrigir algum dado.</p><ol><li>O formulário envia os valores e o identificador necessário.</li><li>O PHP normaliza e valida os dados recebidos.</li><li>PDO prepara o comando SQL e associa os valores separadamente.</li><li>O banco executa a operação e informa sucesso ou falha.</li><li>A aplicação redireciona ou apresenta uma mensagem clara.</li></ol><p>Na leitura, <code>fetch()</code> recupera um registro e <code>fetchAll()</code> recupera uma lista. Em atualização e exclusão, a cláusula <code>WHERE</code> limita quais linhas serão afetadas; omiti-la pode alterar a tabela inteira.</p><div class="concept-grid"><div class="concept"><strong>Cadastro</strong><p>Formulário, validação e <code>INSERT</code>.</p></div><div class="concept"><strong>Listagem</strong><p><code>SELECT</code>, leitura dos resultados e HTML protegido.</p></div><div class="concept"><strong>Edição</strong><p>Busca do registro, formulário preenchido e <code>UPDATE</code>.</p></div><div class="concept"><strong>Exclusão</strong><p>Identificador validado, confirmação e <code>DELETE</code>.</p></div></div><div class="note"><strong>Revise:</strong> associe cada letra de CRUD ao comando SQL correspondente e explique por que PDO, consultas preparadas, validação e autorização trabalham juntos.</div></section>
-                <section class="practice" id="pratica"><p class="eyebrow">Prática sugerida</p><h2>Implemente o CRUD do projeto</h2><p>Crie páginas para cadastrar, listar, editar e excluir os registros da tabela definida na semana anterior. Use PDO, consultas preparadas e mensagens claras de sucesso ou erro.</p></section>
-                <nav class="week-pagination" aria-label="Navegação entre semanas"><a href="semana-5.html">Semana 5: Dados e MySQL</a><a href="semana-7.html">Semana 7: Autenticação</a></nav>
+                <section id="prg">
+                    <p class="eyebrow">Experiência e segurança</p>
+                    <h2>Padrão PRG (Post/Redirect/Get) e confirmação antes de excluir</h2>
+                    <p>Após concluir um <code>INSERT</code>, <code>UPDATE</code> ou <code>DELETE</code> via <code>POST</code>, redirecione o navegador para uma página <code>GET</code> (<strong>Post/Redirect/Get</strong>). Assim, se o usuário pressionar F5, o formulário não é reenviado e não cria registros duplicados.</p>
+                    <pre><code>&lt;?php
+// Após salvar com sucesso no POST:
+header('Location: listar.php?status=salvo');
+exit;
+?&gt;</code></pre>
+                    <p>Para <strong>excluir</strong>, nunca use um link simples (<code>&lt;a href="excluir.php?id=5"&gt;</code>): além de poder ser disparado acidentalmente por pré-carregamento do navegador, altera o banco via GET. Use um formulário <code>POST</code> com confirmação prévia:</p>
+                    <pre><code>&lt;form method="post" action="excluir.php" onsubmit="return confirm('Tem certeza que deseja excluir este item?');"&gt;
+    &lt;input type="hidden" name="id" value="&lt;?= (int) $item['id'] ?&gt;"&gt;
+    &lt;button type="submit"&gt;Excluir&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+                </section>
+
+                <section id="simulacao">
+                    <p class="eyebrow">Simulação visual</p>
+                    <h2>Ciclo completo: Formulário → PHP/PDO → MySQL → PRG</h2>
+                    <p>Avance passo a passo para visualizar como o CRUD processa dados com segurança até o redirecionamento.</p>
+                    <div class="sim-card" data-flow-sim="semana6"></div>
+                </section>
+
+                <section id="revisao" data-review-week="6">
+                    <p class="eyebrow">Síntese</p>
+                    <h2>Revise o que você aprendeu</h2>
+                    <div class="review-progress-bar"><span data-review-counter>Progresso da revisão: 0 de 6 itens marcados</span></div>
+                    <div class="review-checklist">
+                        <label class="review-item"><input type="checkbox"><div><strong>CRUD</strong><span>Associe Create, Read, Update e Delete a <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code> e <code>DELETE</code>.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>PDO + try/catch</strong><span>Configure <code>ERRMODE_EXCEPTION</code> e trate falhas sem expor detalhes internos.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Prepared statements</strong><span>Entenda por que <code>prepare()</code> + <code>execute()</code> previnem SQL Injection.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>WHERE obrigatório</strong><span>Nunca execute <code>UPDATE</code> ou <code>DELETE</code> sem filtrar o registro correto.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Padrão PRG</strong><span>Redirecione após POST para evitar cadastros duplicados ao recarregar.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Exclusão segura</strong><span>Use formulário POST com confirmação prévia antes de apagar.</span></div></label>
+                    </div>
+                </section>
+
+                <section id="minijogo">
+                    <p class="eyebrow">Minijogo da semana</p>
+                    <h2>Associe cada operação CRUD ao SQL e à tela</h2>
+                    <div class="game-section" data-game-week="6"></div>
+                </section>
+
+                <section id="quiz">
+                    <p class="eyebrow">Teste seus conhecimentos</p>
+                    <h2>Quiz da Semana 6</h2>
+                    <div class="quiz-section" data-quiz-week="6"></div>
+                </section>
+
+                <section class="practice" id="pratica">
+                    <p class="eyebrow">Prática sugerida</p>
+                    <h2>Implemente o CRUD do projeto</h2>
+                    <p>Crie as telas de listagem, cadastro, edição e exclusão com PDO, consultas preparadas, tratamento de erros com <code>try/catch</code>, redirecionamento PRG e confirmação antes de excluir.</p>
+                </section>
+
+                <nav class="week-pagination" aria-label="Navegação entre semanas"><a href="semana-5.html">← Semana 5: Dados e MySQL</a><a href="semana-7.html">Semana 7: Autenticação →</a></nav>
             </article>
         </div>
     </main>

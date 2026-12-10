@@ -1,52 +1,166 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Semana 8 · API REST e projeto integrador</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Semana 8 do curso Desenvolvimento Web Full Stack: princípios REST, status codes HTTP, JSON com json_encode e json_decode, consumo com fetch, testes com curl/Postman, CORS e checklist do projeto integrador.">
+    <title>Semana 8 · API REST e projeto integrador</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <script>(function(){try{var t=localStorage.getItem('curso_php_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}}());</script>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/css/tema.css">
+    <script src="../assets/js/tema.js" defer></script>
+    <script src="../assets/js/dados-curso.js" defer></script>
+    <script src="../assets/js/jogos.js" defer></script>
+    <script src="../assets/js/quiz.js" defer></script>
+</head>
 <body>
-    <header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Curso Full Stack</span></a><nav class="site-nav" aria-label="Navegação principal"><a href="../index.html#sobre">Sobre</a><a href="../index.html#programa">Programa</a><a href="../index.html#projeto">Projeto integrador</a><a class="nav-cta" href="../index.html">Página inicial</a></nav></header>
+    <header class="site-header">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Curso Full Stack</span></a>
+        <nav class="site-nav" aria-label="Navegação principal"><a href="../index.html#sobre">Sobre</a><a href="../index.html#programa">Programa</a><a href="../index.html#projeto">Projeto integrador</a><a class="nav-cta" href="../index.html">Página inicial</a></nav>
+    </header>
     <main>
-        <header class="content-hero"><a class="breadcrumb" href="../index.html#programa">Curso / Semana 8</a><h1>API REST e projeto integrador</h1><p>Integre sistemas por meio de endpoints e JSON, revise a aplicação completa e prepare a entrega final.</p></header>
+        <header class="content-hero">
+            <a class="breadcrumb" href="../index.html#programa">Curso / Semana 8</a>
+            <h1>API REST e projeto integrador</h1>
+            <p>Integre sistemas por meio de endpoints REST e JSON, teste suas rotas, entenda CORS e finalize a entrega do projeto completo.</p>
+        </header>
         <div class="study-layout">
-            <aside class="study-nav" aria-label="Nesta página"><strong>Nesta página</strong><a href="#api">API REST</a><a href="#http">HTTP</a><a href="#json">JSON</a><a href="#resposta">Respostas</a><a href="#projeto">Projeto final</a><a href="#pratica">Prática</a></aside>
+            <aside class="study-nav" aria-label="Nesta página">
+                <strong>Nesta página</strong>
+                <a href="#api">Princípios REST e HTTP</a>
+                <a href="#json">JSON em PHP e fetch</a>
+                <a href="#testes">Testes (curl/Postman) e CORS</a>
+                <a href="#simulacao">Simulação API</a>
+                <a href="#revisao">Checklist de entrega</a>
+                <a href="#minijogo">Minijogo</a>
+                <a href="#quiz">Quiz</a>
+                <a href="#pratica">Prática</a>
+            </aside>
             <article class="study-article">
-                <section id="api"><p class="eyebrow">Integração</p><h2>O que é uma API REST</h2><p>Uma API permite que aplicações troquem informações. Em uma API REST, recursos são representados por endereços chamados endpoints e manipulados por métodos HTTP.</p><pre><code>GET    /api/tecnologias
-GET    /api/tecnologias/10
-POST   /api/tecnologias
-PUT    /api/tecnologias/10
-DELETE /api/tecnologias/10</code></pre></section>
-                <section id="http"><p class="eyebrow">Comunicação</p><h2>Métodos e respostas HTTP</h2><div class="concept-grid"><div class="concept"><strong>GET</strong><p>Consulta um recurso sem alterá-lo.</p></div><div class="concept"><strong>POST</strong><p>Cria um novo recurso.</p></div><div class="concept"><strong>PUT</strong><p>Atualiza um recurso existente.</p></div><div class="concept"><strong>DELETE</strong><p>Remove um recurso autorizado.</p></div></div><p>As respostas também possuem códigos de estado: <code>200</code> para sucesso, <code>201</code> para criação, <code>400</code> para requisição inválida, <code>404</code> para recurso ausente e <code>500</code> para falha interna.</p></section>
-                <section id="json"><p class="eyebrow">Formato dos dados</p><h2>Trabalhando com JSON</h2><p>JSON representa objetos e listas em texto estruturado. PHP pode gerar uma resposta JSON para outras aplicações.</p><pre><code>&lt;?php
+                <section id="api">
+                    <p class="eyebrow">Integração</p>
+                    <h2>Princípios REST, métodos e códigos de status HTTP</h2>
+                    <p>Em uma <strong>API REST</strong>, cada recurso é identificado por uma URL limpa (endpoint substantivo, como <code>/api/tecnologias</code>), a ação é definida pelo método HTTP e cada requisição é <em>stateless</em> (leva todas as informações necessárias para ser atendida).</p>
+                    <pre><code>GET    /api/tecnologias       # lista todas
+GET    /api/tecnologias/10    # consulta a tecnologia 10
+POST   /api/tecnologias       # cria uma nova
+PUT    /api/tecnologias/10    # atualiza a tecnologia 10
+DELETE /api/tecnologias/10    # remove a tecnologia 10</code></pre>
+                    <div class="concept-grid">
+                        <div class="concept"><strong><code>200</code> OK / <code>201</code> Created</strong><p><code>200</code> confirma sucesso geral; <code>201</code> confirma que um novo recurso foi criado.</p></div>
+                        <div class="concept"><strong><code>400</code> Bad Request</strong><p>Dados enviados pelo cliente estão inválidos ou incompletos.</p></div>
+                        <div class="concept"><strong><code>401</code> Unauthorized</strong><p>Falta autenticação válida (usuário não logado ou token ausente). Diferente de <code>403</code> (logado, mas sem permissão).</p></div>
+                        <div class="concept"><strong><code>404</code> / <code>500</code></strong><p><code>404</code>: recurso não encontrado. <code>500</code>: erro interno inesperado no servidor.</p></div>
+                    </div>
+                </section>
+
+                <section id="json">
+                    <p class="eyebrow">Formato dos dados</p>
+                    <h2>JSON no PHP (<code>json_encode</code> / <code>json_decode</code>) e consumo com <code>fetch()</code></h2>
+                    <p>No PHP, devolvemos JSON definindo o cabeçalho <code>Content-Type</code> e usando <code>json_encode()</code>. Para ler um JSON enviado no corpo de um <code>POST</code> ou <code>PUT</code>, usamos <code>json_decode()</code>:</p>
+                    <pre><code>&lt;?php
 header('Content-Type: application/json; charset=utf-8');
 
-$dados = [
-    'curso' =&gt; 'Desenvolvimento Web Full Stack',
-    'carga_horaria' =&gt; 40,
-    'semanas' =&gt; 8
-];
+// Lendo JSON recebido no corpo da requisição POST
+$entrada = json_decode(file_get_contents('php://input'), true);
+$nome = trim($entrada['nome'] ?? '');
 
-echo json_encode($dados, JSON_UNESCAPED_UNICODE);</code></pre><p>No cliente, a resposta pode ser consultada com <code>fetch()</code> e analisada como JSON.</p><pre><code>fetch('/api/curso.php')
-    .then(resposta =&gt; resposta.json())
-    .then(dados =&gt; console.log(dados))
-    .catch(erro =&gt; console.error(erro));</code></pre></section>
-                <section id="resposta"><p class="eyebrow">Contrato da API</p><h2>Uma resposta previsível</h2><p>Uma API deve combinar conteúdo, código HTTP e cabeçalho adequados. O código informa o resultado geral; o JSON transporta os dados ou uma mensagem que o cliente consegue interpretar.</p><pre><code>&lt;?php
-header('Content-Type: application/json; charset=utf-8');
+if ($nome === '') {
+    http_response_code(400);
+    echo json_encode(['erro' =&gt; 'O campo nome é obrigatório.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 http_response_code(201);
-
-echo json_encode([
-    'sucesso' =&gt; true,
-    'mensagem' =&gt; 'Tecnologia cadastrada',
-    'id' =&gt; 12
-]);</code></pre><p>Um endpoint identifica um recurso, não uma ação visual. Por isso, endereços como <code>/api/projetos</code> são combinados aos métodos HTTP. Antes de devolver dados, a API deve validar a entrada, verificar autorização, tratar falhas e evitar expor detalhes internos do servidor.</p><h3>Consumo pelo front-end</h3><p><code>fetch()</code> inicia a requisição e retorna uma promessa. A resposta deve ser conferida antes de usar os dados. Depois de converter o JSON, a interface pode atualizar seu conteúdo por meio do DOM ou apresentar uma mensagem de erro.</p><pre><code>fetch('/api/tecnologias')
-    .then(resposta =&gt; {
+echo json_encode(['sucesso' =&gt; true, 'nome' =&gt; $nome], JSON_UNESCAPED_UNICODE);
+?&gt;</code></pre>
+                    <h3>Consumindo a API no front-end com <code>fetch()</code> e <code>async/await</code></h3>
+                    <pre><code>async function carregarTecnologias() {
+    try {
+        const resposta = await fetch('/api/tecnologias.php');
         if (!resposta.ok) {
-            throw new Error('Não foi possível carregar os dados');
+            throw new Error(`Erro HTTP: ${resposta.status}`);
         }
-        return resposta.json();
-    })
-    .then(dados =&gt; console.log(dados))
-    .catch(erro =&gt; console.error(erro.message));</code></pre><div class="note"><strong>Revise:</strong> relacione recursos, endpoints, métodos e códigos HTTP; reconheça a estrutura do JSON; e explique como front-end, API, PHP e banco participam do mesmo fluxo.</div></section>
-                <section id="projeto"><p class="eyebrow">Entrega final</p><h2>Integração do projeto</h2><p>A versão final deve demonstrar a conexão entre as partes estudadas:</p><ol><li>Interface estruturada com HTML e estilizada com CSS.</li><li>Lógica organizada em JavaScript e PHP.</li><li>Dados persistidos em MySQL por consultas preparadas.</li><li>CRUD completo e formulários validados.</li><li>Autenticação com hash de senha e controle de acesso.</li><li>Um endpoint criado ou consumido pela aplicação.</li></ol><div class="note"><strong>Antes da entrega:</strong> teste os principais caminhos, trate erros, remova credenciais do repositório e confira a aplicação em telas diferentes.</div></section>
-                <section class="practice" id="pratica"><p class="eyebrow">Prática sugerida</p><h2>Finalize e apresente a aplicação</h2><p>Revise o projeto como uma pessoa usuária: cadastre um registro, consulte, edite, exclua, entre e saia da conta e teste a integração da API. Documente no README o objetivo, as tecnologias, a instalação e as decisões principais.</p></section>
-                <nav class="week-pagination" aria-label="Navegação entre semanas"><a href="semana-7.html">Semana 7: Autenticação</a><a href="../index.html">Voltar ao início</a></nav>
+        const dados = await resposta.json();
+        console.log(dados);
+    } catch (erro) {
+        console.error('Falha ao consultar API:', erro.message);
+    }
+}</code></pre>
+                </section>
+
+                <section id="testes">
+                    <p class="eyebrow">Validação e segurança de origem</p>
+                    <h2>Testando com <code>curl</code> / Postman e noção de CORS</h2>
+                    <p>Antes mesmo de ligar o front-end, você pode testar seus endpoints com ferramentas visuais (<strong>Postman</strong> ou <strong>Insomnia</strong>) ou direto pelo terminal com <strong><code>curl</code></strong>:</p>
+                    <pre><code># Testar um GET no terminal
+curl -i http://localhost:8000/api/tecnologias.php
+
+# Testar um POST enviando JSON
+curl -i -X POST http://localhost:8000/api/tecnologias.php \
+  -H "Content-Type: application/json" \
+  -d '{"nome": "MySQL"}'</code></pre>
+
+                    <h3>O que é CORS?</h3>
+                    <p><strong>CORS (Cross-Origin Resource Sharing)</strong> é uma proteção do navegador que bloqueia por padrão chamadas <code>fetch()</code> feitas de uma origem (domínio/porta) para outra. Se o seu front-end estiver em uma origem diferente da API, o servidor PHP precisa autorizar explicitamente via cabeçalho:</p>
+                    <pre><code>&lt;?php
+// Em produção, prefira informar a origem exata em vez de '*'
+header('Access-Control-Allow-Origin: https://meu-site.github.io');
+header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+?&gt;</code></pre>
+                    <details class="callout-box callout-more">
+                        <summary>Saiba mais: por que o curl funciona mesmo quando o navegador dá erro de CORS?</summary>
+                        <div class="callout-body">
+                            <p>Porque o CORS é imposto pelo <strong>navegador</strong> para proteger usuários comuns. Ferramentas como <code>curl</code> e Postman não aplicam política de mesma origem.</p>
+                        </div>
+                    </details>
+                </section>
+
+                <section id="simulacao">
+                    <p class="eyebrow">Simulação visual</p>
+                    <h2>Teste chamadas da API REST</h2>
+                    <p>Escolha uma rota abaixo e acompanhe o contrato entre cliente, servidor PHP e resposta JSON.</p>
+                    <div class="sim-card" data-flow-sim="semana8"></div>
+                </section>
+
+                <section id="revisao" data-review-week="8">
+                    <p class="eyebrow">Checklist de entrega final</p>
+                    <h2>Revise o que você aprendeu e confira o projeto integrador</h2>
+                    <p>Use este checklist para validar a Semana 8 e preparar a entrega final do curso:</p>
+                    <div class="review-progress-bar"><span data-review-counter>Progresso da revisão: 0 de 6 itens marcados</span></div>
+                    <div class="review-checklist">
+                        <label class="review-item"><input type="checkbox"><div><strong>Front-end acessível</strong><span>HTML semântico, CSS responsivo em celular/desktop e JavaScript sem erros no console.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>CRUD + PDO</strong><span>Cadastro, listagem, edição e exclusão com prepared statements e PRG.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Autenticação segura</strong><span>Senhas com <code>password_hash()</code>, sessões protegidas, logout e noção de CSRF.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Endpoint REST + JSON</strong><span>Rota retornando <code>Content-Type: application/json</code> e status codes corretos.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Testes e CORS</strong><span>Endpoints testados com <code>fetch()</code> e <code>curl</code>/Postman, entendendo CORS.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Repositório limpo</strong><span>Credenciais fora do Git (<code>.gitignore</code>) e <code>README.md</code> documentando como rodar.</span></div></label>
+                    </div>
+                </section>
+
+                <section id="minijogo">
+                    <p class="eyebrow">Minijogo da semana</p>
+                    <h2>Associe endpoints, métodos HTTP e status codes</h2>
+                    <div class="game-section" data-game-week="8"></div>
+                </section>
+
+                <section id="quiz">
+                    <p class="eyebrow">Teste seus conhecimentos</p>
+                    <h2>Quiz da Semana 8</h2>
+                    <div class="quiz-section" data-quiz-week="8"></div>
+                </section>
+
+                <section class="practice" id="pratica">
+                    <p class="eyebrow">Prática sugerida</p>
+                    <h2>Finalize e apresente a aplicação</h2>
+                    <p>Revise o projeto como uma pessoa usuária: cadastre, consulte, edite, exclua, faça login/logout e teste seu endpoint JSON com <code>curl</code> ou Postman. Documente no <code>README.md</code> o objetivo, tecnologias, instalação e decisões principais.</p>
+                </section>
+
+                <nav class="week-pagination" aria-label="Navegação entre semanas">
+                    <a href="semana-7.html">← Semana 7: Autenticação</a>
+                </nav>
             </article>
         </div>
     </main>

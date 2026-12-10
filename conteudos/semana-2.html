@@ -3,10 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Semana 2 do curso Desenvolvimento Web Full Stack: let/const vs var, tipos de dados, == vs ===, arrays, objetos, arrow functions, DOM, eventos e depuração no DevTools.">
     <title>Semana 2 · JavaScript e DOM</title>
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <script>(function(){try{var t=localStorage.getItem('curso_php_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}}());</script>
     <link rel="stylesheet" href="../assets/style.css?v=2">
+    <link rel="stylesheet" href="../assets/css/tema.css">
+    <script src="../assets/js/tema.js" defer></script>
     <script src="../assets/week-2-demo.js?v=2" defer></script>
+    <script src="../assets/js/dados-curso.js" defer></script>
+    <script src="../assets/js/jogos.js" defer></script>
+    <script src="../assets/js/quiz.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -22,136 +29,132 @@
         </header>
 
         <div class="study-layout">
-            <aside class="study-nav" aria-label="Nesta página"><strong>Nesta página</strong><a href="#fundamentos">Fundamentos</a><a href="#decisoes">Decisões e repetição</a><a href="#funcoes">Funções</a><a href="#dom">DOM</a><a href="#eventos">Eventos</a><a href="#laboratorio">Laboratório</a><a href="#revisao">Revisão</a><a href="#pratica">Prática</a></aside>
+            <aside class="study-nav" aria-label="Nesta página">
+                <strong>Nesta página</strong>
+                <a href="#fundamentos">Variáveis e tipos</a>
+                <a href="#decisoes">Decisões e listas</a>
+                <a href="#funcoes">Funções e arrows</a>
+                <a href="#dom">DOM e criação</a>
+                <a href="#eventos">Eventos e DevTools</a>
+                <a href="#laboratorio">Laboratório</a>
+                <a href="#revisao">Revisão</a>
+                <a href="#minijogo">Minijogo</a>
+                <a href="#quiz">Quiz</a>
+                <a href="#pratica">Prática</a>
+            </aside>
 
             <article class="study-article">
                 <section id="fundamentos">
                     <p class="eyebrow">Dados e operações</p>
-                    <h2>Variáveis, tipos e cálculos</h2>
-                    <p>Uma variável associa um nome a um valor. Em JavaScript moderno, <code>const</code> é a escolha comum quando a variável não receberá outro valor. <code>let</code> é usada quando haverá reatribuição durante a execução.</p>
-                    <pre><code>const totalSemanas = 8;
-let semanasConcluidas = 2;
+                    <h2><code>let</code> / <code>const</code> vs <code>var</code>, tipos e <code>==</code> vs <code>===</code></h2>
+                    <p>Em JavaScript moderno, preferimos <code>const</code> (sem reatribuição) e <code>let</code> (quando o valor muda). Ambos têm <strong>escopo de bloco</strong> (ficam restritos às chaves <code>{ }</code>). Já <code>var</code> é a forma antiga, com escopo de função, e pode causar bugs difíceis de rastrear — por isso, como boa prática, evite <code>var</code> em código novo.</p>
+                    <pre><code>const totalSemanas = 8;        // não será reatribuída
+let semanasConcluidas = 2;     // vai mudar de valor
+semanasConcluidas = 3;         // permitido com let
 
-semanasConcluidas = 3; // permitido com let
-// totalSemanas = 10;  // causaria erro</code></pre>
-                    <p><code>const</code> não torna todos os valores imutáveis. Ela impede que a variável seja apontada para outro valor. Para os exemplos iniciais, a diferença principal é simples: use <code>const</code> quando não houver reatribuição e <code>let</code> quando o valor precisar mudar.</p>
+// Evite var: ela "vaza" de blocos if/for
+if (true) {
+    let dentro = "só existe aqui";
+}
+// console.log(dentro); // ReferenceError (comportamento seguro!)</code></pre>
 
-                    <h3>Tipos e estruturas</h3>
+                    <h3>Tipos de dados, Arrays e Objetos</h3>
                     <div class="concept-grid">
-                        <div class="concept"><strong>String</strong><p>Representa texto. Exemplo: <code>"Maria"</code>.</p></div>
-                        <div class="concept"><strong>Number</strong><p>Representa números inteiros ou decimais. Exemplo: <code>8</code>.</p></div>
-                        <div class="concept"><strong>Boolean</strong><p>Representa apenas <code>true</code> ou <code>false</code>.</p></div>
-                        <div class="concept"><strong>Array</strong><p>Organiza uma lista ordenada, como <code>["HTML", "CSS"]</code>.</p></div>
+                        <div class="concept"><strong>Primitivos</strong><p><code>string</code> (texto), <code>number</code> (número), <code>boolean</code> (<code>true</code>/<code>false</code>), <code>null</code> e <code>undefined</code>.</p></div>
+                        <div class="concept"><strong>Array</strong><p>Lista ordenada por índice (começa em 0): <code>["HTML", "CSS", "JS"]</code>.</p></div>
+                        <div class="concept"><strong>Objeto</strong><p>Agrupa pares chave/valor: <code>{ nome: "Ana", nota: 9 }</code>.</p></div>
+                        <div class="concept"><strong><code>===</code> vs <code>==</code></strong><p><code>===</code> compara valor e tipo (recomendado); <code>==</code> converte tipos automaticamente.</p></div>
                     </div>
+                    <pre><code>// Comparação estrita (===) evita surpresas
+console.log(5 == "5");   // true  (converte "5" em número)
+console.log(5 === "5");  // false (number !== string) — boa prática!
 
-                    <h3>Dois valores podem formar um percentual</h3>
-                    <p>Para calcular o progresso, divida a quantidade concluída pelo total e multiplique por 100. Se 2 de 8 semanas foram concluídas, <code>2 / 8</code> resulta em <code>0.25</code>. Multiplicar por 100 transforma esse valor em <code>25</code>.</p>
-                    <pre><code>const concluidas = 2;
-const total = 8;
-const progresso = (concluidas / total) * 100;
+// Objeto e Array na prática
+const aluna = { nome: "Julia", curso: "Full Stack", nota: 9.5 };
+const modulos = ["HTML", "CSS", "JavaScript"];
+modulos.push("PHP"); // adiciona item ao final
 
-console.log(`Progresso: ${progresso}%`); // 25%</code></pre>
+console.log(aluna.nome, modulos.length); // "Julia" 4</code></pre>
                 </section>
 
                 <section id="decisoes">
                     <p class="eyebrow">Fluxo do programa</p>
                     <h2>Condições e repetições</h2>
-                    <p>Uma condição permite escolher qual bloco será executado. A expressão dentro de <code>if</code> é avaliada como verdadeira ou falsa. Quando ela é verdadeira, o primeiro bloco executa. Caso contrário, o programa segue para <code>else</code>.</p>
+                    <p>Com <code>if</code> / <code>else</code> tomamos decisões baseadas em expressões booleanas. Para percorrer arrays, <code>for...of</code> lê cada item em ordem de forma clara.</p>
                     <pre><code>const nota = 8;
-
 if (nota &gt;= 7) {
     console.log("Atividade concluída");
 } else {
     console.log("Revise o conteúdo");
-}</code></pre>
-                    <p>Nesse caso, <code>8 &gt;= 7</code> é verdadeiro. Portanto, o bloco de <code>if</code> executa e o bloco de <code>else</code> é ignorado. Operadores como <code>===</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code> e <code>&lt;=</code> produzem resultados booleanos.</p>
+}
 
-                    <h3>Percorrendo uma lista com <code>for...of</code></h3>
-                    <p>Quando os dados estão em um array, <code>for...of</code> percorre cada valor, um por vez. A variável declarada no laço recebe o item atual a cada repetição.</p>
-                    <pre><code>const tecnologias = ["HTML", "CSS", "JavaScript"];
-
+const tecnologias = ["HTML", "CSS", "JavaScript"];
 for (const tecnologia of tecnologias) {
-    console.log(tecnologia);
+    console.log("Estudando:", tecnologia);
 }</code></pre>
-                    <p>O console exibirá três mensagens, respeitando a ordem do array. O laço não apaga nem transforma os valores. Ele apenas permite executar uma instrução para cada item.</p>
                 </section>
 
                 <section id="funcoes">
                     <p class="eyebrow">Organização</p>
-                    <h2>Funções, parâmetros e retorno</h2>
-                    <p>Uma função agrupa instruções relacionadas e pode ser chamada sempre que aquela tarefa for necessária. Os parâmetros recebem dados na chamada. A palavra <code>return</code> encerra a execução da função e devolve um resultado para quem a chamou.</p>
-                    <pre><code>function calcularProgresso(concluidas, total) {
-    const percentual = (concluidas / total) * 100;
-    return Math.round(percentual);
+                    <h2>Funções tradicionais e arrow functions</h2>
+                    <p>Funções agrupam tarefas reutilizáveis e devolvem valores com <code>return</code>. Além de <code>function</code>, o JavaScript moderno oferece <strong>arrow functions</strong> (<code>=&gt;</code>), muito usadas em eventos e métodos de arrays.</p>
+                    <pre><code>// Função tradicional
+function calcularProgresso(concluidas, total) {
+    return Math.round((concluidas / total) * 100);
 }
 
-const resultado = calcularProgresso(3, 8);
-console.log(`${resultado}%`);</code></pre>
-                    <p>Sem <code>return</code>, a função ainda poderia executar ações, como escrever no console, mas não entregaria o percentual para a variável <code>resultado</code>. Instruções colocadas depois de um <code>return</code> executado não são alcançadas.</p>
-                    <div class="note"><strong>Leitura do exemplo:</strong> os valores <code>3</code> e <code>8</code> entram pelos parâmetros, o cálculo acontece dentro da função e o resultado arredondado volta para o ponto da chamada.</div>
+// Arrow function equivalente (retorno implícito em 1 linha)
+const dobrar = (valor) =&gt; valor * 2;
+
+console.log(calcularProgresso(3, 8) + "%"); // "38%"
+console.log(dobrar(6));                     // 12</code></pre>
                 </section>
 
                 <section id="dom">
                     <p class="eyebrow">Página interativa</p>
-                    <h2>JavaScript e a representação da página</h2>
-                    <p>Quando o navegador interpreta o HTML, ele cria o DOM, sigla para Document Object Model. Títulos, parágrafos, campos e botões passam a ser objetos que o JavaScript pode localizar, consultar e modificar.</p>
+                    <h2>DOM: selecionar, alterar e criar elementos</h2>
+                    <p>O DOM (Document Object Model) representa os elementos HTML como objetos manipuláveis. Com <code>querySelector()</code> localizamos elementos; com <code>document.createElement()</code> criamos novos elementos dinamicamente.</p>
+                    <pre><code>// Selecionar e alterar texto/classe
+const lista = document.querySelector("#lista-tarefas");
+if (lista !== null) {
+    // Criar um novo &lt;li&gt; em memória
+    const novoItem = document.createElement("li");
+    novoItem.textContent = "Estudar eventos DOM"; // seguro contra HTML injetado
+    novoItem.classList.add("item-ativo");
 
-                    <h3>Seleção com <code>querySelector()</code></h3>
-                    <p><code>document.querySelector()</code> recebe um seletor CSS e retorna o primeiro elemento correspondente. O sinal <code>#</code> procura um ID, o ponto procura uma classe e o nome da tag procura um elemento HTML. Se não existir correspondência, o retorno será <code>null</code>.</p>
-                    <pre><code>const mensagem = document.querySelector("#mensagem");
-const primeiroCartao = document.querySelector(".cartao");
-const titulo = document.querySelector("h1");
-
-if (mensagem !== null) {
-    console.log("Elemento encontrado");
+    // Inserir na página
+    lista.appendChild(novoItem);
 }</code></pre>
-
-                    <h3>Conteúdo, classes, atributos e campos</h3>
-                    <div class="concept-grid">
-                        <div class="concept"><strong><code>textContent</code></strong><p>Lê ou substitui o texto presente no elemento.</p></div>
-                        <div class="concept"><strong><code>classList</code></strong><p>Adiciona, remove ou alterna classes CSS.</p></div>
-                        <div class="concept"><strong><code>setAttribute()</code></strong><p>Define ou altera um atributo HTML.</p></div>
-                        <div class="concept"><strong><code>value</code></strong><p>Lê ou altera o valor atual de um campo.</p></div>
-                    </div>
-                    <pre><code>mensagem.textContent = "Olá!";
-mensagem.classList.add("destaque");
-mensagem.setAttribute("aria-live", "polite");
-
-const nome = document.querySelector("#nome");
-console.log(nome.value);</code></pre>
-                    <p><code>textContent</code> altera o texto. Ele não substitui o seletor nem cria um elemento novo. Para evitar erros, o código deve confirmar que o elemento foi encontrado antes de tentar modificá-lo.</p>
+                    <details class="callout-box callout-error">
+                        <summary>Erro comum: usar innerHTML com texto digitado pelo usuário</summary>
+                        <div class="callout-body">
+                            <p>Prefira sempre <code>textContent</code> para exibir textos de usuários. <code>innerHTML</code> interpreta tags HTML e pode abrir brechas de segurança (XSS) se receber conteúdo não confiável.</p>
+                        </div>
+                    </details>
                 </section>
 
                 <section id="eventos">
-                    <p class="eyebrow">Ações da pessoa usuária</p>
-                    <h2>Eventos e <code>addEventListener()</code></h2>
-                    <p>Eventos representam acontecimentos na interface. <code>addEventListener()</code> associa uma função a um evento e mantém as responsabilidades organizadas.</p>
-                    <div class="concept-grid">
-                        <div class="concept"><strong><code>click</code></strong><p>Acontece quando a pessoa clica em um elemento, como um botão.</p></div>
-                        <div class="concept"><strong><code>input</code></strong><p>Acontece quando o valor de um campo é alterado durante a digitação.</p></div>
-                        <div class="concept"><strong><code>submit</code></strong><p>Acontece quando um formulário é enviado.</p></div>
-                        <div class="concept"><strong>Função ouvinte</strong><p>É executada quando o evento associado acontece.</p></div>
-                    </div>
-                    <pre><code>const botao = document.querySelector("#destacar");
-const mensagem = document.querySelector("#mensagem");
-
-botao.addEventListener("click", function () {
-    mensagem.classList.toggle("destaque");
+                    <p class="eyebrow">Interação e depuração</p>
+                    <h2>Eventos com <code>addEventListener()</code> e depuração no DevTools</h2>
+                    <p><code>addEventListener()</code> associa uma função a eventos como <code>click</code>, <code>input</code> e <code>submit</code>. Em formulários, <code>evento.preventDefault()</code> evita recarregar a página antes de validar.</p>
+                    <pre><code>const formulario = document.querySelector("#demo-form");
+formulario.addEventListener("submit", (evento) =&gt; {
+    evento.preventDefault(); // impede recarregamento padrão
+    console.log("Formulário interceptado com sucesso!");
 });</code></pre>
 
-                    <h3>Controle do envio com <code>preventDefault()</code></h3>
-                    <p>O comportamento padrão de um formulário é enviar os dados e navegar ou recarregar a página. Ao tratar <code>submit</code>, <code>evento.preventDefault()</code> interrompe temporariamente essa ação. Assim, o JavaScript pode conferir os dados e apresentar uma orientação antes de prosseguir.</p>
-                    <pre><code>formulario.addEventListener("submit", function (evento) {
-    evento.preventDefault();
-
-    if (nome.value.trim() === "") {
-        mensagem.textContent = "Informe seu nome.";
-        return;
-    }
-
-    mensagem.textContent = `Olá, ${nome.value}!`;
-});</code></pre>
-                    <div class="note"><strong>Validação em duas etapas:</strong> a conferência no navegador melhora a experiência, mas não protege sozinha uma aplicação. Quando houver servidor, os dados também deverão ser validados no back-end.</div>
+                    <h3>Como depurar com o DevTools (F12)</h3>
+                    <ul>
+                        <li><strong>Aba Console:</strong> mostra erros em vermelho com o arquivo e a linha exata, além de saídas de <code>console.log()</code> e <code>console.table(array)</code>.</li>
+                        <li><strong>Aba Elements (Inspecionar):</strong> permite conferir em tempo real se classes e textos foram alterados no DOM.</li>
+                        <li><strong>Aba Sources (Breakpoints):</strong> clique no número de uma linha do seu arquivo JS para pausar a execução e inspecionar o valor de cada variável passo a passo.</li>
+                    </ul>
+                    <details class="callout-box callout-more">
+                        <summary>Saiba mais: console.table() para visualizar arrays e objetos</summary>
+                        <div class="callout-body">
+                            <p>Quando trabalhar com listas de objetos (ex.: alunos ou produtos), use <code>console.table(lista)</code> no DevTools para ver os dados em uma tabela limpa em vez de texto corrido.</p>
+                        </div>
+                    </details>
                 </section>
 
                 <section class="interactive-lab" id="laboratorio" data-week2-demo>
@@ -185,36 +188,45 @@ botao.addEventListener("click", function () {
                     </div>
                 </section>
 
-                <section id="revisao">
+                <section id="revisao" data-review-week="2">
                     <p class="eyebrow">Síntese</p>
-                    <h2>Revise antes do questionário</h2>
-                    <p>Você está preparado quando consegue interpretar os exemplos e explicar cada comportamento com suas próprias palavras.</p>
-                    <div class="concept-grid">
-                        <div class="concept"><strong>Variáveis</strong><p>Diferencie uma referência constante de um valor que precisa ser reatribuído.</p></div>
-                        <div class="concept"><strong>Valores</strong><p>Reconheça texto, número, booleano e lista.</p></div>
-                        <div class="concept"><strong>Fluxo</strong><p>Acompanhe cálculos, comparações, condições e repetições.</p></div>
-                        <div class="concept"><strong>Funções</strong><p>Identifique parâmetros e o valor devolvido por <code>return</code>.</p></div>
-                        <div class="concept"><strong>DOM</strong><p>Selecione um elemento e altere texto, classe, atributo ou valor.</p></div>
-                        <div class="concept"><strong>Eventos</strong><p>Distinga clique, digitação e envio de formulário.</p></div>
+                    <h2>Revise o que você aprendeu</h2>
+                    <p>Marque os conceitos que você já domina para registrar seu progresso na Semana 2.</p>
+                    <div class="review-progress-bar"><span data-review-counter>Progresso da revisão: 0 de 6 itens marcados</span></div>
+                    <div class="review-checklist">
+                        <label class="review-item"><input type="checkbox"><div><strong>let / const vs var</strong><span>Prefira <code>const</code> e <code>let</code> com escopo de bloco.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Tipos e ===</strong><span>Use igualdade estrita (<code>===</code>) e diferencie arrays de objetos.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Funções e arrows</strong><span>Crie funções reutilizáveis com <code>return</code> e arrow functions.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>DOM</strong><span>Selecione com <code>querySelector</code> e crie elementos com <code>createElement</code>.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Eventos</strong><span>Trate <code>click</code>, <code>input</code> e <code>submit</code> com <code>preventDefault()</code>.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>DevTools</strong><span>Use Console, Elements e breakpoints para investigar erros.</span></div></label>
                     </div>
+                </section>
+
+                <section id="minijogo">
+                    <p class="eyebrow">Minijogo da semana</p>
+                    <h2>Qual o resultado no console?</h2>
+                    <div class="game-section" data-game-week="2"></div>
+                </section>
+
+                <section id="quiz">
+                    <p class="eyebrow">Teste seus conhecimentos</p>
+                    <h2>Quiz da Semana 2</h2>
+                    <div class="quiz-section" data-quiz-week="2"></div>
                 </section>
 
                 <section class="practice" id="pratica">
                     <p class="eyebrow">Prática sugerida</p>
-                    <h2>Crie um painel interativo</h2>
+                    <h2>Crie uma lista interativa de tarefas</h2>
                     <ol>
-                        <li>Crie uma página com um campo de nome, uma mensagem e um botão.</li>
-                        <li>Selecione esses elementos com <code>querySelector()</code>.</li>
-                        <li>Use pelo menos dois eventos entre <code>click</code>, <code>input</code> e <code>submit</code>.</li>
-                        <li>Altere texto ou classe com JavaScript e utilize uma função com <code>return</code>.</li>
-                        <li>Se houver formulário, trate o envio com <code>preventDefault()</code> e valide campos vazios.</li>
-                        <li>Teste a interação e acompanhe valores pelo console.</li>
+                        <li>Crie um formulário com um campo de texto e uma lista <code>&lt;ul&gt;</code> vazia.</li>
+                        <li>No <code>submit</code>, use <code>preventDefault()</code>, valide campo vazio e crie um <code>&lt;li&gt;</code> com <code>createElement()</code>.</li>
+                        <li>Adicione um botão dentro de cada item para marcá-lo como concluído com <code>classList.toggle()</code>.</li>
+                        <li>Abra o DevTools (F12) e confira que não há nenhum erro no Console.</li>
                     </ol>
-                    <h3>Critérios para conferir sua prática</h3>
-                    <p>A página estará funcionando quando responder às ações da pessoa usuária, atualizar o conteúdo sem recarregar e não apresentar erros no console.</p>
                 </section>
 
-                <nav class="week-pagination" aria-label="Navegação entre semanas"><a href="semana-1.html">Semana 1: HTML e CSS</a><a href="semana-3.html">Semana 3: Git e PHP</a></nav>
+                <nav class="week-pagination" aria-label="Navegação entre semanas"><a href="semana-1.html">← Semana 1: HTML e CSS</a><a href="semana-3.html">Semana 3: Git e PHP →</a></nav>
             </article>
         </div>
     </main>

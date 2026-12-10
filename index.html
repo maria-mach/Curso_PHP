@@ -3,10 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Apresentação e materiais de apoio do curso Desenvolvimento Web Full Stack, com 40 horas distribuídas em oito semanas.">
+    <meta name="description" content="Apresentação e materiais de apoio interativos do curso Desenvolvimento Web Full Stack, com 40 horas distribuídas em oito semanas.">
     <title>Curso de Desenvolvimento Web Full Stack</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <script>(function(){try{var t=localStorage.getItem('curso_php_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}}());</script>
     <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/css/tema.css">
+    <script src="assets/js/tema.js" defer></script>
+    <script src="assets/js/dados-curso.js" defer></script>
+    <script src="assets/js/quiz.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -17,6 +22,7 @@
         <nav class="site-nav" aria-label="Navegação principal">
             <a href="#sobre">Sobre</a>
             <a href="#programa">Programa</a>
+            <a href="#desafio-geral">Desafio geral</a>
             <a href="#projeto">Projeto integrador</a>
             <a class="nav-cta" href="conteudos/semana-1.html">Começar estudos</a>
         </nav>
@@ -49,7 +55,7 @@
                 <p class="lead">A formação apresenta os fundamentos do desenvolvimento web em uma sequência progressiva, unindo front-end, back-end, banco de dados, autenticação e integração por API.</p>
                 <div class="principles">
                     <div><strong>Aprendizado contínuo</strong><span>Cada semana amplia o projeto iniciado na etapa anterior.</span></div>
-                    <div><strong>Prática orientada</strong><span>Os conceitos são acompanhados por exemplos e sugestões de aplicação.</span></div>
+                    <div><strong>Prática orientada</strong><span>Os conceitos são acompanhados por exemplos, simulações, jogos e quizzes.</span></div>
                     <div><strong>Visão completa</strong><span>O aluno entende o caminho percorrido pelos dados em uma aplicação web.</span></div>
                 </div>
             </div>
@@ -61,19 +67,37 @@
                     <p class="eyebrow">Programa de estudos</p>
                     <h2>Oito semanas, uma evolução</h2>
                 </div>
-                <p>Os materiais abaixo servem como base de consulta durante o curso. Não substituem a orientação em sala, mas ajudam a revisar conceitos e acompanhar o desenvolvimento do projeto.</p>
+                <p>Os materiais abaixo servem como base de consulta durante o curso. Marque os itens de revisão ao final de cada semana para acompanhar seu progresso salvo neste navegador.</p>
+            </div>
+
+            <div class="home-progress-banner" id="home-progress-banner" aria-live="polite">
+                <div>
+                    <strong data-home-progress-text>Seu progresso: 0 de 8 semanas concluídas (0%)</strong>
+                </div>
+                <div class="home-progress-track" aria-hidden="true">
+                    <div class="home-progress-fill"></div>
+                </div>
             </div>
 
             <div class="week-grid">
-                <article class="week-card"><span class="week-number">01</span><div><p class="week-area">Fundamentos da web</p><h3>HTML, CSS e introdução ao JavaScript</h3><p>Estrutura, conteúdo, aparência e o papel de cada tecnologia.</p><a href="conteudos/semana-1.html">Estudar esta semana</a></div></article>
-                <article class="week-card"><span class="week-number">02</span><div><p class="week-area">Lógica e interação</p><h3>JavaScript e DOM</h3><p>Variáveis, operadores, estruturas básicas, seleção de elementos e eventos.</p><a href="conteudos/semana-2.html">Estudar esta semana</a></div></article>
-                <article class="week-card"><span class="week-number">03</span><div><p class="week-area">Versionamento e back-end</p><h3>Git, GitHub e introdução ao PHP</h3><p>Histórico do código, repositórios remotos e ambiente local.</p><a href="conteudos/semana-3.html">Estudar esta semana</a></div></article>
-                <article class="week-card"><span class="week-number">04</span><div><p class="week-area">Programação no servidor</p><h3>Fundamentos do PHP e formulários</h3><p>Dados, decisões, repetições, funções e processamento de formulários.</p><a href="conteudos/semana-4.html">Estudar esta semana</a></div></article>
-                <article class="week-card"><span class="week-number">05</span><div><p class="week-area">Dados e persistência</p><h3>GET, POST, sessões e MySQL</h3><p>Recebimento, validação, sessão e organização dos dados.</p><a href="conteudos/semana-5.html">Estudar esta semana</a></div></article>
-                <article class="week-card"><span class="week-number">06</span><div><p class="week-area">Aplicação dinâmica</p><h3>PHP, MySQL e CRUD</h3><p>Cadastro, consulta, atualização e exclusão de registros.</p><a href="conteudos/semana-6.html">Estudar esta semana</a></div></article>
-                <article class="week-card"><span class="week-number">07</span><div><p class="week-area">Acesso protegido</p><h3>CRUD e autenticação</h3><p>Usuários, senhas protegidas, sessões e controle de acesso.</p><a href="conteudos/semana-7.html">Estudar esta semana</a></div></article>
-                <article class="week-card"><span class="week-number">08</span><div><p class="week-area">Integração</p><h3>API REST e projeto integrador</h3><p>Endpoints, métodos HTTP, JSON, testes e entrega final.</p><a href="conteudos/semana-8.html">Estudar esta semana</a></div></article>
+                <article class="week-card" data-home-week="1"><span class="week-number">01</span><div><p class="week-area">Fundamentos da web</p><h3>HTML, CSS e introdução ao JavaScript</h3><p>Estrutura semântica, Flexbox, Grid, Box Model, responsividade e acessibilidade.</p><a href="conteudos/semana-1.html">Estudar esta semana</a></div></article>
+                <article class="week-card" data-home-week="2"><span class="week-number">02</span><div><p class="week-area">Lógica e interação</p><h3>JavaScript e DOM</h3><p>Variáveis, tipos, funções, arrays, objetos, seleção de elementos, eventos e DevTools.</p><a href="conteudos/semana-2.html">Estudar esta semana</a></div></article>
+                <article class="week-card" data-home-week="3"><span class="week-number">03</span><div><p class="week-area">Versionamento e back-end</p><h3>Git, GitHub e introdução ao PHP</h3><p>Commits, branches, merge, .gitignore, conflitos e ambiente local PHP.</p><a href="conteudos/semana-3.html">Estudar esta semana</a></div></article>
+                <article class="week-card" data-home-week="4"><span class="week-number">04</span><div><p class="week-area">Programação no servidor</p><h3>Fundamentos do PHP e formulários</h3><p>Tipos, arrays associativos, include/require, validação, sanitização e XSS.</p><a href="conteudos/semana-4.html">Estudar esta semana</a></div></article>
+                <article class="week-card" data-home-week="5"><span class="week-number">05</span><div><p class="week-area">Dados e persistência</p><h3>GET, POST, sessões e MySQL</h3><p>Requisições, filter_input, sessões vs cookies, chaves e modelagem SQL.</p><a href="conteudos/semana-5.html">Estudar esta semana</a></div></article>
+                <article class="week-card" data-home-week="6"><span class="week-number">06</span><div><p class="week-area">Aplicação dinâmica</p><h3>PHP, MySQL e CRUD</h3><p>PDO, prepared statements, SQL injection, try/catch, PRG e exclusão segura.</p><a href="conteudos/semana-6.html">Estudar esta semana</a></div></article>
+                <article class="week-card" data-home-week="7"><span class="week-number">07</span><div><p class="week-area">Acesso protegido</p><h3>CRUD e autenticação</h3><p>password_hash, password_verify, sessões seguras, logout e noção de CSRF.</p><a href="conteudos/semana-7.html">Estudar esta semana</a></div></article>
+                <article class="week-card" data-home-week="8"><span class="week-number">08</span><div><p class="week-area">Integração</p><h3>API REST e projeto integrador</h3><p>Princípios REST, status codes, JSON, fetch, curl/Postman, CORS e entrega final.</p><a href="conteudos/semana-8.html">Estudar esta semana</a></div></article>
             </div>
+        </section>
+
+        <section class="section" id="desafio-geral" aria-labelledby="titulo-desafio-geral">
+            <div class="section-heading">
+                <p class="eyebrow">Revisão completa</p>
+                <h2 id="titulo-desafio-geral">Desafio geral do curso</h2>
+                <p style="color:var(--muted)">Teste seus conhecimentos com 10 perguntas sorteadas de todas as 8 semanas. Seu melhor resultado fica salvo localmente neste navegador.</p>
+            </div>
+            <div class="quiz-section" data-quiz-week="geral"></div>
         </section>
 
         <section class="project-band" id="projeto">

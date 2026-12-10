@@ -1,49 +1,173 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Semana 4 · PHP e formulários</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Semana 4 do curso Desenvolvimento Web Full Stack: tipos e conversão em PHP, arrays associativos, include e require, formulários, validação, sanitização e prevenção de XSS com htmlspecialchars.">
+    <title>Semana 4 · PHP e formulários</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <script>(function(){try{var t=localStorage.getItem('curso_php_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}}());</script>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/css/tema.css">
+    <script src="../assets/js/tema.js" defer></script>
+    <script src="../assets/js/dados-curso.js" defer></script>
+    <script src="../assets/js/jogos.js" defer></script>
+    <script src="../assets/js/quiz.js" defer></script>
+</head>
 <body>
-    <header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Curso Full Stack</span></a><nav class="site-nav" aria-label="Navegação principal"><a href="../index.html#sobre">Sobre</a><a href="../index.html#programa">Programa</a><a href="../index.html#projeto">Projeto integrador</a><a class="nav-cta" href="semana-5.html">Próxima semana</a></nav></header>
+    <header class="site-header">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Curso Full Stack</span></a>
+        <nav class="site-nav" aria-label="Navegação principal"><a href="../index.html#sobre">Sobre</a><a href="../index.html#programa">Programa</a><a href="../index.html#projeto">Projeto integrador</a><a class="nav-cta" href="semana-5.html">Próxima semana</a></nav>
+    </header>
     <main>
-        <header class="content-hero"><a class="breadcrumb" href="../index.html#programa">Curso / Semana 4</a><h1>Fundamentos do PHP e formulários</h1><p>Utilize variáveis, decisões, repetições, arrays e funções para processar informações enviadas por formulários.</p></header>
+        <header class="content-hero">
+            <a class="breadcrumb" href="../index.html#programa">Curso / Semana 4</a>
+            <h1>Fundamentos do PHP e formulários</h1>
+            <p>Domine tipos, arrays associativos, reutilização de arquivos com include/require e processamento seguro de formulários.</p>
+        </header>
         <div class="study-layout">
-            <aside class="study-nav" aria-label="Nesta página"><strong>Nesta página</strong><a href="#linguagem">Linguagem</a><a href="#arrays">Arrays</a><a href="#funcoes">Funções</a><a href="#formularios">Formulários</a><a href="#processamento">Processamento</a><a href="#pratica">Prática</a></aside>
+            <aside class="study-nav" aria-label="Nesta página">
+                <strong>Nesta página</strong>
+                <a href="#linguagem">Tipos e conversão</a>
+                <a href="#arrays">Arrays associativos</a>
+                <a href="#modulos">include e require</a>
+                <a href="#formularios">Formulários e XSS</a>
+                <a href="#simulacao">Simulação</a>
+                <a href="#revisao">Revisão</a>
+                <a href="#minijogo">Minijogo</a>
+                <a href="#quiz">Quiz</a>
+                <a href="#pratica">Prática</a>
+            </aside>
             <article class="study-article">
-                <section id="linguagem"><p class="eyebrow">Fundamentos</p><h2>Variáveis e estruturas de controle</h2><p>Em PHP, variáveis começam com <code>$</code>. A linguagem oferece condições e repetições semelhantes às encontradas em JavaScript.</p><pre><code>&lt;?php
-$nome = 'Maria';
-$nota = 8.5;
+                <section id="linguagem">
+                    <p class="eyebrow">Fundamentos</p>
+                    <h2>Tipos, conversão e estruturas de controle</h2>
+                    <p>PHP possui tipagem dinâmica, mas permite converter tipos explicitamente (<em>casting</em>) quando recebemos texto de formulários e precisamos trabalhar com números. Assim como no JavaScript, prefira comparação estrita (<code>===</code>).</p>
+                    <pre><code>&lt;?php
+$idadeTexto = '20';           // string vinda de um formulário
+$idade = (int) $idadeTexto;   // conversão explícita para inteiro
+$nota = 8.5;                  // float
 
-if ($nota &gt;= 7) {
-    echo "$nome atingiu o resultado esperado.";
+if ($nota &gt;= 7.0 &amp;&amp; $idade &gt;= 18) {
+    echo "Aprovada com nota $nota.";
 } else {
-    echo "$nome deve revisar o conteúdo.";
-}</code></pre></section>
-                <section id="arrays"><p class="eyebrow">Coleções</p><h2>Arrays e repetição</h2><p>Arrays armazenam diversos valores. Com <code>foreach</code>, cada item pode ser processado sem repetir manualmente as instruções.</p><pre><code>&lt;?php
-$tecnologias = ['HTML', 'CSS', 'JavaScript', 'PHP'];
-
-foreach ($tecnologias as $tecnologia) {
-    echo "&lt;li&gt;" . htmlspecialchars($tecnologia) . "&lt;/li&gt;";
-}</code></pre></section>
-                <section id="funcoes"><p class="eyebrow">Reutilização</p><h2>Funções</h2><p>Uma função reúne uma responsabilidade específica e pode ser utilizada diversas vezes.</p><pre><code>&lt;?php
-function calcularProgresso(int $concluidas, int $total): int {
-    return (int) round(($concluidas / $total) * 100);
+    echo "Revise o conteúdo.";
 }
+?&gt;</code></pre>
+                    <details class="callout-box callout-more">
+                        <summary>Saiba mais: var_dump() para inspecionar tipo e valor</summary>
+                        <div class="callout-body">
+                            <p>Durante o desenvolvimento, <code>var_dump($variavel);</code> mostra exatamente o tipo (<code>string</code>, <code>int</code>, <code>array</code>) e o conteúdo armazenado — muito útil para descobrir por que uma comparação falhou.</p>
+                        </div>
+                    </details>
+                </section>
 
-echo calcularProgresso(4, 8) . '%';</code></pre></section>
-                <section id="formularios"><p class="eyebrow">Entrada de dados</p><h2>HTML e PHP trabalhando juntos</h2><p>O atributo <code>action</code> indica quem processará o formulário, enquanto <code>method</code> determina como os dados serão enviados.</p><pre><code>&lt;form method="post" action="processar.php"&gt;
+                <section id="arrays">
+                    <p class="eyebrow">Coleções</p>
+                    <h2>Arrays indexados e associativos</h2>
+                    <p>Além de listas simples (<code>['HTML', 'CSS']</code>), o PHP usa muito <strong>arrays associativos</strong>, em que cada valor tem uma chave nomeada — exatamente o formato retornado por formulários e consultas ao banco de dados.</p>
+                    <pre><code>&lt;?php
+// Array associativo: chave =&gt; valor
+$projeto = [
+    'titulo' =&gt; 'Portal Acadêmico',
+    'semana' =&gt; 4,
+    'ativo'  =&gt; true
+];
+
+// Percorrendo chave e valor com foreach
+foreach ($projeto as $chave =&gt; $valor) {
+    echo htmlspecialchars($chave) . ': ' . htmlspecialchars((string) $valor) . "&lt;br&gt;";
+}
+?&gt;</code></pre>
+                </section>
+
+                <section id="modulos">
+                    <p class="eyebrow">Organização de código</p>
+                    <h2>Reutilizando arquivos com <code>include</code> e <code>require</code></h2>
+                    <p>Para não repetir o mesmo cabeçalho, rodapé ou arquivo de funções em todas as páginas, o PHP permite importar outros arquivos:</p>
+                    <div class="concept-grid">
+                        <div class="concept"><strong><code>include</code> / <code>include_once</code></strong><p>Se o arquivo não existir, exibe um aviso (<em>warning</em>) e continua executando o restante da página.</p></div>
+                        <div class="concept"><strong><code>require</code> / <code>require_once</code></strong><p>Se o arquivo não existir, gera erro fatal e interrompe tudo. Boa prática para arquivos essenciais (conexão e funções).</p></div>
+                    </div>
+                    <pre><code>&lt;?php
+require_once __DIR__ . '/funcoes.php'; // obrigatório (carrega só 1 vez)
+include __DIR__ . '/cabecalho.php';    // trecho de interface
+?&gt;</code></pre>
+                </section>
+
+                <section id="formularios">
+                    <p class="eyebrow">Entrada de dados e segurança</p>
+                    <h2>Validação, sanitização e proteção contra XSS</h2>
+                    <p>Todo campo enviado precisa ter o atributo <code>name</code>. No PHP, sempre separe três cuidados: <strong>sanitizar/normalizar</strong> (limpar espaços ou caracteres indesejados), <strong>validar</strong> (verificar se atende às regras) e <strong>escapar na saída</strong> com <code>htmlspecialchars()</code> para impedir ataques <strong>XSS (Cross-Site Scripting)</strong>.</p>
+                    <pre><code>&lt;form method="post" action="processar.php"&gt;
     &lt;label for="nome"&gt;Nome&lt;/label&gt;
     &lt;input id="nome" name="nome" required&gt;
+    &lt;label for="email"&gt;E-mail&lt;/label&gt;
+    &lt;input id="email" name="email" type="email" required&gt;
     &lt;button type="submit"&gt;Enviar&lt;/button&gt;
-&lt;/form&gt;</code></pre><pre><code>&lt;?php
-$nome = trim($_POST['nome'] ?? '');
+&lt;/form&gt;</code></pre>
+                    <pre><code>&lt;?php
+// 1. Receber e normalizar (sanitização básica)
+$nome  = trim($_POST['nome'] ?? '');
+$email = trim($_POST['email'] ?? '');
 
-if ($nome === '') {
-    exit('Informe o nome.');
+// 2. Validar regras obrigatórias
+if ($nome === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    exit('Informe um nome e um e-mail válidos.');
 }
 
-echo 'Olá, ' . htmlspecialchars($nome);</code></pre><div class="note"><strong>Segurança básica:</strong> nunca confie automaticamente em dados recebidos. Valide a entrada e use <code>htmlspecialchars()</code> antes de apresentar textos no HTML.</div></section>
-                <section id="processamento"><p class="eyebrow">Caminho dos dados</p><h2>Do formulário até a resposta</h2><p>Um campo só é enviado quando possui o atributo <code>name</code>. Ao submeter o formulário, o navegador cria pares de nome e valor. O PHP acessa esses pares em <code>$_POST</code> ou <code>$_GET</code>, aplica as regras necessárias e produz uma resposta.</p><div class="concept-grid"><div class="concept"><strong>Receber</strong><p>Use o nome do campo para localizar o valor enviado.</p></div><div class="concept"><strong>Normalizar</strong><p><code>trim()</code> remove espaços desnecessários do início e do fim.</p></div><div class="concept"><strong>Validar</strong><p>Confira campos obrigatórios, formato e limites permitidos.</p></div><div class="concept"><strong>Exibir</strong><p>Proteja textos com <code>htmlspecialchars()</code> ao inseri-los no HTML.</p></div></div><p>Condições escolhem respostas diferentes, repetições percorrem listas e funções evitam duplicar regras. Esses fundamentos se combinam no processamento de praticamente todo formulário.</p><div class="note"><strong>Revise:</strong> identifique variáveis, tipos, operadores, condicionais, laços, arrays e funções, e explique a função de <code>action</code>, <code>method</code> e <code>name</code>.</div></section>
-                <section class="practice" id="pratica"><p class="eyebrow">Prática sugerida</p><h2>Formulário de cadastro de tecnologia</h2><p>Crie um formulário com nome da tecnologia, categoria e descrição. Processe os dados em PHP, valide campos vazios e apresente um resumo utilizando saída protegida.</p></section>
-                <nav class="week-pagination" aria-label="Navegação entre semanas"><a href="semana-3.html">Semana 3: Git e PHP</a><a href="semana-5.html">Semana 5: Dados e MySQL</a></nav>
+// 3. Escapar na saída para evitar XSS (Cross-Site Scripting)
+$nomeSeguro = htmlspecialchars($nome, ENT_QUOTES, 'UTF-8');
+echo "&lt;p&gt;Cadastro recebido de: $nomeSeguro&lt;/p&gt;";
+?&gt;</code></pre>
+                    <details class="callout-box callout-error">
+                        <summary>Erro comum: imprimir $_POST diretamente com echo</summary>
+                        <div class="callout-body">
+                            <p>Se uma pessoa digitar <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code> no campo nome e você fizer <code>echo $_POST['nome'];</code>, o navegador executará o script! Com <code>htmlspecialchars($nome, ENT_QUOTES, 'UTF-8')</code>, o navegador mostra apenas texto inofensivo.</p>
+                        </div>
+                    </details>
+                </section>
+
+                <section id="simulacao">
+                    <p class="eyebrow">Simulação visual</p>
+                    <h2>Caminho seguro de um formulário PHP</h2>
+                    <p>Acompanhe cada etapa do envio de um valor contendo tags HTML até a exibição segura na tela.</p>
+                    <div class="sim-card" data-flow-sim="semana4"></div>
+                </section>
+
+                <section id="revisao" data-review-week="4">
+                    <p class="eyebrow">Síntese</p>
+                    <h2>Revise o que você aprendeu</h2>
+                    <div class="review-progress-bar"><span data-review-counter>Progresso da revisão: 0 de 6 itens marcados</span></div>
+                    <div class="review-checklist">
+                        <label class="review-item"><input type="checkbox"><div><strong>Tipos e conversão</strong><span>Converta strings com <code>(int)</code> / <code>(float)</code> e use <code>===</code>.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Arrays associativos</strong><span>Acesse chaves nomeadas e percorra com <code>foreach ($a as $k =&gt; $v)</code>.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>include vs require</strong><span>Escolha <code>require_once</code> para arquivos essenciais.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Atributo name</strong><span>Lembre que campos sem <code>name</code> não chegam em <code>$_POST</code>.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Validação</strong><span>Normalize com <code>trim()</code> e valide com <code>filter_var()</code>.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Prevenção de XSS</strong><span>Use <code>htmlspecialchars(..., ENT_QUOTES, 'UTF-8')</code> ao exibir textos.</span></div></label>
+                    </div>
+                </section>
+
+                <section id="minijogo">
+                    <p class="eyebrow">Minijogo da semana</p>
+                    <h2>Preveja a saída do código PHP</h2>
+                    <div class="game-section" data-game-week="4"></div>
+                </section>
+
+                <section id="quiz">
+                    <p class="eyebrow">Teste seus conhecimentos</p>
+                    <h2>Quiz da Semana 4</h2>
+                    <div class="quiz-section" data-quiz-week="4"></div>
+                </section>
+
+                <section class="practice" id="pratica">
+                    <p class="eyebrow">Prática sugerida</p>
+                    <h2>Formulário de cadastro de tecnologia</h2>
+                    <p>Crie um formulário com nome da tecnologia, categoria e descrição. Separe o cabeçalho em um arquivo reutilizado com <code>include</code>, valide os campos em PHP e exiba o resumo usando <code>htmlspecialchars()</code>.</p>
+                </section>
+
+                <nav class="week-pagination" aria-label="Navegação entre semanas"><a href="semana-3.html">← Semana 3: Git e PHP</a><a href="semana-5.html">Semana 5: Dados e MySQL →</a></nav>
             </article>
         </div>
     </main>

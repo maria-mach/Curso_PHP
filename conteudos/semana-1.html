@@ -3,9 +3,16 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Semana 1 do curso Desenvolvimento Web Full Stack: HTML semântico, CSS, Flexbox, Grid, Box Model, responsividade, acessibilidade e introdução ao JavaScript.">
     <title>Semana 1 · HTML, CSS e JavaScript</title>
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <script>(function(){try{var t=localStorage.getItem('curso_php_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}}());</script>
     <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/css/tema.css">
+    <script src="../assets/js/tema.js" defer></script>
+    <script src="../assets/js/dados-curso.js" defer></script>
+    <script src="../assets/js/jogos.js" defer></script>
+    <script src="../assets/js/quiz.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -19,7 +26,20 @@
             <p>Entenda as três tecnologias fundamentais do front-end e construa a primeira página do projeto integrador.</p>
         </header>
         <div class="study-layout">
-            <aside class="study-nav" aria-label="Nesta página"><strong>Nesta página</strong><a href="#visao">Visão geral</a><a href="#html">HTML</a><a href="#css">CSS</a><a href="#box-model">Modelo de caixa</a><a href="#javascript">JavaScript</a><a href="#exemplo">Exemplo integrado</a><a href="#revisao">Revisão</a><a href="#pratica">Prática</a></aside>
+            <aside class="study-nav" aria-label="Nesta página">
+                <strong>Nesta página</strong>
+                <a href="#visao">Visão geral</a>
+                <a href="#html">HTML e acessibilidade</a>
+                <a href="#css">CSS, cascata e unidades</a>
+                <a href="#box-model">Modelo de caixa</a>
+                <a href="#layout">Flexbox, Grid e responsivo</a>
+                <a href="#javascript">JavaScript e defer</a>
+                <a href="#exemplo">Editor ao vivo</a>
+                <a href="#revisao">Revisão</a>
+                <a href="#minijogo">Minijogo</a>
+                <a href="#quiz">Quiz</a>
+                <a href="#pratica">Prática</a>
+            </aside>
             <article class="study-article">
                 <section id="visao">
                     <p class="eyebrow">Visão geral</p>
@@ -53,161 +73,219 @@
     &lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
-                    <h3>Configurações e conteúdo visível</h3>
-                    <p>O documento é dividido em duas áreas importantes. O <code>head</code> reúne informações usadas pelo navegador, como codificação de caracteres, título da aba, adaptação para celulares e ligação com o CSS. Esses dados configuram a página, mas não formam o conteúdo principal exibido.</p>
-                    <p>O <code>body</code> contém aquilo que aparece na tela: textos, imagens, links, menus, formulários e as demais partes da interface.</p>
-
-                    <h3>Semântica e organização</h3>
-                    <p>Elementos como <code>header</code>, <code>nav</code>, <code>main</code>, <code>section</code> e <code>footer</code> indicam a função de cada região. O <code>main</code> envolve o assunto central da página, enquanto cabeçalho e rodapé organizam informações complementares.</p>
-                    <p>Quando não existe um elemento semântico adequado, a <code>div</code> pode agrupar outros elementos. O atributo <code>class</code> identifica um grupo reutilizável, como vários cartões. Já o atributo <code>id</code> nomeia uma parte específica e única do documento.</p>
-                    <pre><code>&lt;header id="topo"&gt;
-    &lt;h1&gt;Meu portfólio&lt;/h1&gt;
+                    <h3>Semântica e acessibilidade básica</h3>
+                    <p>Elementos como <code>header</code>, <code>nav</code>, <code>main</code>, <code>section</code>, <code>article</code> e <code>footer</code> indicam a função de cada região. Além de organizar o código, a semântica ajuda leitores de tela e mecanismos de busca.</p>
+                    <ul>
+                        <li><strong>Atributo <code>alt</code>:</strong> toda imagem informativa deve descrever o que mostra. Imagens puramente decorativas usam <code>alt=""</code>.</li>
+                        <li><strong>Hierarquia de títulos:</strong> use um único <code>&lt;h1&gt;</code> para o título principal e avance em ordem (<code>h2</code>, <code>h3</code>), sem pular níveis só para mudar o tamanho da letra.</li>
+                        <li><strong>Contraste:</strong> garanta boa diferença entre a cor do texto e a cor do fundo (boa prática recomendada pela WCAG: razão mínima de 4,5:1 para texto comum).</li>
+                    </ul>
+                    <pre><code>&lt;!-- Exemplo de HTML semântico e acessível --&gt;
+&lt;header id="topo"&gt;
+    &lt;h1&gt;Portfólio da Turma&lt;/h1&gt;
+    &lt;nav aria-label="Menu principal"&gt;
+        &lt;a href="#projetos"&gt;Projetos&lt;/a&gt;
+    &lt;/nav&gt;
 &lt;/header&gt;
 
-&lt;main&gt;
-    &lt;article class="cartao"&gt;Projeto 1&lt;/article&gt;
-    &lt;article class="cartao"&gt;Projeto 2&lt;/article&gt;
+&lt;main id="projetos"&gt;
+    &lt;h2&gt;Destaques&lt;/h2&gt;
+    &lt;article class="cartao"&gt;
+        &lt;h3&gt;Site da Biblioteca&lt;/h3&gt;
+        &lt;img src="capa.jpg" alt="Tela inicial do sistema da biblioteca com busca de livros"&gt;
+    &lt;/article&gt;
 &lt;/main&gt;</code></pre>
+
+                    <details class="callout-box callout-error">
+                        <summary>Erro comum: usar div para tudo e pular níveis de título</summary>
+                        <div class="callout-body">
+                            <p>Trocar <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code> e <code>&lt;button&gt;</code> por <code>&lt;div&gt;</code> dificulta a navegação por teclado e leitores de tela. Da mesma forma, não escolha <code>&lt;h4&gt;</code> só porque a fonte parece menor — ajuste o tamanho no CSS.</p>
+                        </div>
+                    </details>
                 </section>
 
                 <section id="css">
                     <p class="eyebrow">Apresentação</p>
-                    <h2>Estilização com CSS</h2>
-                    <p>Uma regra CSS combina seletor, propriedade e valor. O seletor aponta quais elementos receberão o estilo. Dentro das chaves, cada propriedade representa um aspecto visual e o valor define a configuração aplicada.</p>
+                    <h2>Estilização, cascata, especificidade e unidades</h2>
+                    <p>Uma regra CSS combina seletor, propriedade e valor. Quando duas regras disputam o mesmo elemento, o navegador aplica a <strong>cascata</strong>: vence a regra com maior <strong>especificidade</strong> (ID <code>#</code> &gt; classe <code>.</code> &gt; elemento <code>p</code>). Em caso de empate, vence a regra escrita por último.</p>
                     <div class="concept-grid">
-                        <div class="concept"><strong>Elemento</strong><p><code>p</code> alcança todos os parágrafos da página.</p></div>
-                        <div class="concept"><strong>Classe</strong><p><code>.cartao</code> alcança os elementos com <code>class="cartao"</code>.</p></div>
-                        <div class="concept"><strong>ID</strong><p><code>#topo</code> alcança o elemento identificado por <code>id="topo"</code>.</p></div>
-                        <div class="concept"><strong>Declaração</strong><p><code>color: #642640</code> reúne uma propriedade e seu valor.</p></div>
+                        <div class="concept"><strong><code>px</code> (absoluta)</strong><p>Útil para bordas finas (<code>1px</code>) e detalhes fixos.</p></div>
+                        <div class="concept"><strong><code>rem</code> (relativa à raiz)</strong><p>Escala com a fonte configurada no navegador (<code>1rem</code> costuma equivaler a 16px). Boa prática para textos e espaçamentos.</p></div>
+                        <div class="concept"><strong><code>%</code> (relativa ao pai)</strong><p>Ótima para larguras fluidas, como <code>width: 100%</code> em imagens.</p></div>
+                        <div class="concept"><strong>Especificidade</strong><p><code>#topo</code> vence <code>.titulo</code>, que vence <code>h1</code>.</p></div>
                     </div>
-                    <pre><code>p {
-    color: #302833;
-    font-family: Arial, sans-serif;
-}
+                    <pre><code>/* Cascata e especificidade na prática */
+p { color: #302833; font-size: 1rem; }     /* peso: tag */
+.destaque { color: #a63d68; }              /* peso: classe (vence p) */
+#aviso { color: #642640; }                 /* peso: ID (vence .destaque) */
 
+/* Boa prática: prefira classes reutilizáveis em vez de estilizar por ID */
 .cartao {
     background-color: #ffffff;
-    padding: 20px;
-}
-
-#topo {
-    margin-bottom: 24px;
+    padding: 1.25rem;
+    width: 100%;
 }</code></pre>
-                    <p><code>color</code> altera a cor do texto, <code>background-color</code> define a cor de fundo e <code>font-family</code> escolhe a família tipográfica.</p>
-                    <div class="note"><strong>Boa prática:</strong> mantenha o conteúdo no HTML e a apresentação no arquivo CSS. Isso facilita alterações e evita repetição.</div>
+                    <details class="callout-box callout-more">
+                        <summary>Saiba mais: por que evitar !important?</summary>
+                        <div class="callout-body">
+                            <p><code>!important</code> quebra a cascata natural e dificulta manutenção futura. Como boa prática, organize seletores simples com classes em vez de forçar prioridade com <code>!important</code>.</p>
+                        </div>
+                    </details>
                 </section>
 
                 <section id="box-model">
                     <p class="eyebrow">Espaçamentos</p>
-                    <h2>O modelo de caixa do CSS</h2>
-                    <p>O navegador representa cada elemento como uma caixa formada por camadas. Entender essa estrutura ajuda a controlar tamanhos e distâncias sem depender de tentativas aleatórias.</p>
+                    <h2>O modelo de caixa e <code>box-sizing: border-box</code></h2>
+                    <p>O navegador representa cada elemento como uma caixa formada por quatro camadas: conteúdo (<code>content</code>), espaçamento interno (<code>padding</code>), borda (<code>border</code>) e margem externa (<code>margin</code>).</p>
                     <figure class="study-figure">
                         <img src="../assets/css-box-model.png" alt="Diagrama do modelo de caixa do CSS com margin na camada externa, seguida por border, padding e content no centro.">
                         <figcaption>As camadas aparecem da parte externa para a interna: margin, border, padding e content.</figcaption>
                     </figure>
-                    <div class="concept-grid">
-                        <div class="concept"><strong>Content</strong><p>Área ocupada pelo texto, imagem ou outro conteúdo do elemento.</p></div>
-                        <div class="concept"><strong>Padding</strong><p>Espaço interno entre o conteúdo e a borda.</p></div>
-                        <div class="concept"><strong>Border</strong><p>Linha que envolve o conteúdo e o espaço interno.</p></div>
-                        <div class="concept"><strong>Margin</strong><p>Espaço externo que separa a caixa dos elementos vizinhos.</p></div>
-                    </div>
-                    <pre><code>.cartao {
-    padding: 20px;
-    border: 1px solid #d8c9d0;
-    margin: 16px 0;
+                    <p>Por padrão (<code>content-box</code>), <code>padding</code> e <code>border</code> são somados à largura declarada, o que frequentemente faz caixas estourarem o layout. Por isso, é boa prática adotar <code>box-sizing: border-box</code> globalmente:</p>
+                    <pre><code>/* Boa prática no início do CSS: largura já inclui padding e border */
+*, *::before, *::after {
+    box-sizing: border-box;
 }</code></pre>
+
+                    <div class="playground-card" data-box-playground>
+                        <p class="eyebrow">Playground ao vivo</p>
+                        <h3>Experimente o Modelo de Caixa</h3>
+                        <p>Arraste os controles e alterne <code>box-sizing: border-box</code> para observar a diferença na largura real da caixa.</p>
+                        <div class="playground-grid">
+                            <div>
+                                <div class="slider-row">
+                                    <label for="bm-padding">padding <span data-val-padding>16px</span></label>
+                                    <input id="bm-padding" type="range" min="0" max="40" value="16" data-box-padding>
+                                </div>
+                                <div class="slider-row">
+                                    <label for="bm-border">border <span data-val-border>4px</span></label>
+                                    <input id="bm-border" type="range" min="0" max="16" value="4" data-box-border>
+                                </div>
+                                <div class="slider-row">
+                                    <label for="bm-margin">margin <span data-val-margin>16px</span></label>
+                                    <input id="bm-margin" type="range" min="0" max="36" value="16" data-box-margin>
+                                </div>
+                                <label style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--wine);cursor:pointer;margin-top:8px">
+                                    <input type="checkbox" checked data-box-sizing> Usar <code>box-sizing: border-box</code>
+                                </label>
+                                <pre class="no-copy" style="margin-top:12px"><code data-box-readout></code></pre>
+                            </div>
+                            <div class="box-stage">
+                                <div class="box-margin-wrap">
+                                    <div class="box-demo-el">Caixa de exemplo</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="layout">
+                    <p class="eyebrow">Organização moderna</p>
+                    <h2>Flexbox, Grid e responsividade com media queries</h2>
+                    <p>Para alinhar elementos lado a lado ou montar grades de cartões, o CSS moderno oferece <strong>Flexbox</strong> (uma dimensão: linha ou coluna) e <strong>CSS Grid</strong> (duas dimensões: linhas e colunas ao mesmo tempo).</p>
+                    <pre><code>/* Flexbox: alinha itens em uma linha com espaço entre eles */
+.menu {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* CSS Grid: cria grade de 3 colunas iguais no desktop */
+.grade-projetos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+}
+
+/* Media query: no celular (até 640px), vira 1 coluna */
+@media (max-width: 640px) {
+    .grade-projetos {
+        grid-template-columns: 1fr;
+    }
+}</code></pre>
+                    <div class="note"><strong>Dica de responsividade:</strong> combine <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code> no HTML com layouts fluidos e <code>@media</code> para adaptar a leitura no celular.</div>
                 </section>
 
                 <section id="javascript">
                     <p class="eyebrow">Comportamento</p>
-                    <h2>O papel do JavaScript</h2>
-                    <p>JavaScript é uma linguagem de programação executada pelo navegador. Neste primeiro contato, basta compreender que ela pode armazenar valores, realizar cálculos e tomar decisões.</p>
-                    <pre><code>const nomeDoCurso = "Desenvolvimento Web Full Stack";
+                    <h2>JavaScript, onde colocar <code>&lt;script&gt;</code> e o atributo <code>defer</code></h2>
+                    <p>JavaScript é executado pelo navegador para adicionar cálculos, validações e interações. Existem duas formas recomendadas de carregar um arquivo externo sem bloquear a exibição do HTML:</p>
+                    <ul>
+                        <li><strong>No <code>&lt;head&gt;</code> com <code>defer</code> (recomendado):</strong> o navegador baixa o arquivo em paralelo e só executa depois que todo o HTML foi lido.</li>
+                        <li><strong>Antes de fechar o <code>&lt;/body&gt;</code>:</strong> garante que os elementos HTML já existem quando o script roda.</li>
+                    </ul>
+                    <pre><code>&lt;!-- Forma recomendada no &lt;head&gt;: não trava a renderização --&gt;
+&lt;script src="script.js" defer&gt;&lt;/script&gt;</code></pre>
+                    <pre><code>// Exemplo básico em script.js
+const nomeDoCurso = "Desenvolvimento Web Full Stack";
 const cargaHoraria = 40;
 
 console.log(nomeDoCurso);
 console.log(`Carga horária: ${cargaHoraria} horas`);</code></pre>
-                    <p>O resultado de <code>console.log()</code> pode ser observado no console das ferramentas de desenvolvimento do navegador. Para apresentar um aviso simples diretamente na tela, JavaScript também oferece <code>alert("Mensagem")</code>.</p>
+                    <details class="callout-box callout-error">
+                        <summary>Erro comum: colocar &lt;script&gt; no &lt;head&gt; sem defer</summary>
+                        <div class="callout-body">
+                            <p>Sem <code>defer</code>, o navegador para de ler o HTML para executar o script antes de os botões e parágrafos existirem, causando retornos <code>null</code> ao tentar selecionar elementos.</p>
+                        </div>
+                    </details>
                 </section>
 
                 <section id="exemplo">
-                    <p class="eyebrow">Exemplo integrado</p>
-                    <h2>Da estrutura ao resultado no navegador</h2>
-                    <p>Em um projeto organizado, cada tecnologia fica responsável por uma parte. O arquivo <code>index.html</code> guarda o conteúdo e liga os outros arquivos; <code>style.css</code> cuida da aparência; e <code>script.js</code> contém as instruções de programação.</p>
-                    <h3>1. Estrutura em <code>index.html</code></h3>
-                    <pre><code>&lt;!doctype html&gt;
-&lt;html lang="pt-BR"&gt;
-&lt;head&gt;
-    &lt;meta charset="utf-8"&gt;
-    &lt;title&gt;Portfólio de Ana&lt;/title&gt;
-    &lt;link rel="stylesheet" href="style.css"&gt;
-&lt;/head&gt;
-&lt;body&gt;
-    &lt;header id="topo"&gt;
-        &lt;h1&gt;Portfólio de Ana&lt;/h1&gt;
-    &lt;/header&gt;
-    &lt;main&gt;
-        &lt;article class="cartao"&gt;
-            &lt;h2&gt;Meu primeiro projeto&lt;/h2&gt;
-            &lt;p&gt;Uma página criada com HTML e CSS.&lt;/p&gt;
-        &lt;/article&gt;
-    &lt;/main&gt;
-    &lt;script src="script.js"&gt;&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;</code></pre>
-                    <p>As tags formam uma hierarquia: <code>html</code> envolve o documento, <code>head</code> reúne configurações e <code>body</code> reúne o conteúdo visível. Dentro do corpo, o cabeçalho identifica a página e o <code>main</code> contém seu assunto principal.</p>
-                    <p>Em <code>class="cartao"</code>, <code>class</code> é o nome do atributo e <code>cartao</code> é seu valor. A classe pode ser repetida em vários projetos. O <code>id="topo"</code> identifica somente aquele cabeçalho.</p>
-
-                    <h3>2. Aparência em <code>style.css</code></h3>
-                    <pre><code>body {
-    font-family: Arial, sans-serif;
-    background-color: #f7f3f5;
-}
-
-#topo {
-    color: #642640;
-}
-
-.cartao {
-    background-color: white;
-    padding: 20px;
-    border: 1px solid #d8c9d0;
-    margin: 24px 0;
-}</code></pre>
-                    <p>O navegador procura os elementos indicados pelos seletores e aplica as declarações. O seletor <code>body</code> usa o nome da tag, <code>#topo</code> usa o sinal de cerquilha para localizar um ID e <code>.cartao</code> usa o ponto para localizar uma classe.</p>
-                    <p>No cartão, o <code>padding</code> afasta o texto da borda por dentro. A <code>border</code> desenha o contorno e a <code>margin</code> cria distância entre o cartão e os elementos ao redor.</p>
-
-                    <h3>3. Instrução em <code>script.js</code></h3>
-                    <pre><code>const projeto = "Meu primeiro projeto";
-console.log(`Página carregada: ${projeto}`);</code></pre>
-                    <p>A constante guarda um texto e <code>console.log()</code> envia uma mensagem ao console do navegador. Ela é útil para acompanhar valores e entender o que o programa executou, sem inserir a mensagem no conteúdo da página.</p>
-
-                    <div class="note"><strong>Sequência de leitura:</strong> o navegador abre o HTML, encontra a ligação com o CSS no <code>head</code>, mostra o conteúdo do <code>body</code> com os estilos aplicados e executa o arquivo JavaScript indicado no final.</div>
+                    <p class="eyebrow">Editor ao vivo</p>
+                    <h2>Teste HTML, CSS e JavaScript no navegador</h2>
+                    <p>Altere o código nas abas abaixo e clique em <strong>Executar</strong> para ver o resultado isolado em um <code>iframe sandbox</code>.</p>
+                    <div class="playground-card" data-live-editor>
+                        <div class="live-editor-tabs" role="tablist" aria-label="Arquivos do editor">
+                            <button type="button" class="live-editor-tab is-active" role="tab" data-ed-tab="html">HTML</button>
+                            <button type="button" class="live-editor-tab" role="tab" data-ed-tab="css">CSS</button>
+                            <button type="button" class="live-editor-tab" role="tab" data-ed-tab="js">JavaScript</button>
+                        </div>
+                        <textarea class="live-editor-area" aria-label="Editor de código"></textarea>
+                        <div class="sim-controls" style="margin-bottom:14px">
+                            <button type="button" class="ui-btn ui-btn--primary" data-ed-run>Executar ▶</button>
+                            <button type="button" class="ui-btn" data-ed-reset>Restaurar exemplo</button>
+                        </div>
+                        <iframe class="live-preview-frame" title="Pré-visualização do código" sandbox="allow-scripts"></iframe>
+                    </div>
                 </section>
 
-                <section id="revisao">
+                <section id="revisao" data-review-week="1">
                     <p class="eyebrow">Síntese</p>
                     <h2>Revise o que você aprendeu</h2>
-                    <p>Antes de seguir para a atividade, confira se você consegue explicar os pontos abaixo com suas próprias palavras. Volte ao exemplo integrado quando precisar comparar um conceito com sua aplicação no código.</p>
-                    <div class="concept-grid">
-                        <div class="concept"><strong>Responsabilidades</strong><p>Diferencie estrutura, apresentação e comportamento em uma página web.</p></div>
-                        <div class="concept"><strong>Documento HTML</strong><p>Reconheça as funções de <code>head</code>, <code>body</code> e <code>main</code>.</p></div>
-                        <div class="concept"><strong>Identificação</strong><p>Decida quando uma marcação deve usar uma classe reutilizável ou um ID único.</p></div>
-                        <div class="concept"><strong>Regra CSS</strong><p>Localize seletor, propriedade e valor em uma declaração de estilo.</p></div>
-                        <div class="concept"><strong>Modelo de caixa</strong><p>Distinga o espaço interno do elemento do espaço que o separa dos vizinhos.</p></div>
-                        <div class="concept"><strong>Console</strong><p>Entenda onde aparece uma mensagem enviada por <code>console.log()</code>.</p></div>
+                    <p>Marque os itens que você já consegue explicar com suas próprias palavras. Seu progresso é salvo automaticamente neste navegador.</p>
+                    <div class="review-progress-bar"><span data-review-counter>Progresso da revisão: 0 de 6 itens marcados</span></div>
+                    <div class="review-checklist">
+                        <label class="review-item"><input type="checkbox"><div><strong>Responsabilidades</strong><span>Diferencie HTML (estrutura), CSS (aparência) e JS (comportamento).</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Semântica e acessibilidade</strong><span>Use tags semânticas, <code>alt</code> em imagens e ordem correta de títulos.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Cascata e unidades</strong><span>Entenda especificidade (ID &gt; classe &gt; tag) e quando usar <code>rem</code>, <code>%</code> e <code>px</code>.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Box Model</strong><span>Distinga <code>padding</code>, <code>border</code>, <code>margin</code> e o efeito de <code>border-box</code>.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Layout responsivo</strong><span>Use Flexbox, Grid e <code>@media</code> para adaptar telas.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Script com defer</strong><span>Saiba onde inserir <code>&lt;script&gt;</code> e para que serve <code>defer</code>.</span></div></label>
                     </div>
+                </section>
+
+                <section id="minijogo">
+                    <p class="eyebrow">Minijogo da semana</p>
+                    <h2>Associe tags semânticas e seletores CSS</h2>
+                    <div class="game-section" data-game-week="1"></div>
+                </section>
+
+                <section id="quiz">
+                    <p class="eyebrow">Teste seus conhecimentos</p>
+                    <h2>Quiz da Semana 1</h2>
+                    <div class="quiz-section" data-quiz-week="1"></div>
                 </section>
 
                 <section class="practice" id="pratica">
                     <p class="eyebrow">Prática sugerida</p>
                     <h2>Crie a página inicial do projeto</h2>
-                    <ol><li>Crie uma pasta com os arquivos <code>index.html</code>, <code>style.css</code> e <code>script.js</code>.</li><li>Adicione cabeçalho, navegação, conteúdo principal e rodapé usando elementos adequados.</li><li>Apresente o nome, o objetivo e as principais funções do projeto.</li><li>Use uma classe em elementos que compartilham o mesmo visual e um ID em uma região única.</li><li>Defina cores, tipografia, largura máxima, <code>padding</code>, borda e <code>margin</code>.</li><li>Crie uma variável no JavaScript e mostre seu valor no console.</li><li>Abra a página em tamanhos diferentes e verifique a leitura.</li></ol>
-                    <h3>Critérios para conferir sua página</h3>
-                    <p>A atividade estará bem encaminhada quando o conteúdo aparecer organizado, o CSS estiver em um arquivo separado, os espaçamentos internos e externos forem perceptíveis e o console exibir a mensagem do JavaScript sem erros.</p>
+                    <ol><li>Crie uma pasta com os arquivos <code>index.html</code>, <code>style.css</code> e <code>script.js</code>.</li><li>Adicione cabeçalho, navegação, conteúdo principal e rodapé usando elementos semânticos.</li><li>Aplique <code>box-sizing: border-box</code>, Flexbox/Grid e uma media query para celular.</li><li>Inclua imagens com <code>alt</code> descritivo e boa hierarquia de títulos.</li><li>Carregue <code>script.js</code> com <code>defer</code> e exiba uma mensagem no console.</li></ol>
                 </section>
 
-                <nav class="week-pagination" aria-label="Navegação entre semanas"><span class="disabled">Semana anterior</span><a href="semana-2.html">Semana 2: JavaScript</a></nav>
+                <nav class="week-pagination" aria-label="Navegação entre semanas" style="justify-content:flex-end">
+                    <a href="semana-2.html">Semana 2: JavaScript e DOM →</a>
+                </nav>
             </article>
         </div>
     </main>

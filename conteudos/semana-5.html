@@ -1,50 +1,166 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Semana 5 · GET, POST, sessões e MySQL</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Semana 5 do curso Desenvolvimento Web Full Stack: diferença real entre GET e POST, filter_input, sessões vs cookies, session_start, modelagem MySQL, chaves e tipos de dados.">
+    <title>Semana 5 · GET, POST, sessões e MySQL</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <script>(function(){try{var t=localStorage.getItem('curso_php_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}}());</script>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/css/tema.css">
+    <script src="../assets/js/tema.js" defer></script>
+    <script src="../assets/js/dados-curso.js" defer></script>
+    <script src="../assets/js/jogos.js" defer></script>
+    <script src="../assets/js/quiz.js" defer></script>
+</head>
 <body>
-    <header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Curso Full Stack</span></a><nav class="site-nav" aria-label="Navegação principal"><a href="../index.html#sobre">Sobre</a><a href="../index.html#programa">Programa</a><a href="../index.html#projeto">Projeto integrador</a><a class="nav-cta" href="semana-6.html">Próxima semana</a></nav></header>
+    <header class="site-header">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Curso Full Stack</span></a>
+        <nav class="site-nav" aria-label="Navegação principal"><a href="../index.html#sobre">Sobre</a><a href="../index.html#programa">Programa</a><a href="../index.html#projeto">Projeto integrador</a><a class="nav-cta" href="semana-6.html">Próxima semana</a></nav>
+    </header>
     <main>
-        <header class="content-hero"><a class="breadcrumb" href="../index.html#programa">Curso / Semana 5</a><h1>GET, POST, validação, sessões e MySQL</h1><p>Compreenda como dados chegam ao servidor, permanecem entre páginas e são organizados em um banco relacional.</p></header>
+        <header class="content-hero">
+            <a class="breadcrumb" href="../index.html#programa">Curso / Semana 5</a>
+            <h1>GET, POST, validação, sessões e MySQL</h1>
+            <p>Compreenda como dados chegam ao servidor, permanecem entre páginas e são modelados em um banco de dados relacional.</p>
+        </header>
         <div class="study-layout">
-            <aside class="study-nav" aria-label="Nesta página"><strong>Nesta página</strong><a href="#requisicoes">GET e POST</a><a href="#validacao">Validação</a><a href="#sessoes">Sessões</a><a href="#mysql">MySQL</a><a href="#relacoes">Relações</a><a href="#pratica">Prática</a></aside>
+            <aside class="study-nav" aria-label="Nesta página">
+                <strong>Nesta página</strong>
+                <a href="#requisicoes">GET, POST e filter_input</a>
+                <a href="#simulacao">Simulação GET vs POST</a>
+                <a href="#sessoes">Sessões vs Cookies</a>
+                <a href="#mysql">Modelagem e tipos MySQL</a>
+                <a href="#revisao">Revisão</a>
+                <a href="#minijogo">Minijogo</a>
+                <a href="#quiz">Quiz</a>
+                <a href="#pratica">Prática</a>
+            </aside>
             <article class="study-article">
-                <section id="requisicoes"><p class="eyebrow">Requisições</p><h2>Diferença entre GET e POST</h2><div class="concept-grid"><div class="concept"><strong>GET</strong><p>Envia parâmetros pela URL. É adequado para buscas, filtros e páginas que podem ser compartilhadas.</p></div><div class="concept"><strong>POST</strong><p>Envia dados no corpo da requisição. É utilizado em cadastros e alterações.</p></div></div><pre><code>&lt;?php
-$busca = trim($_GET['busca'] ?? '');
-$nome = trim($_POST['nome'] ?? '');</code></pre><p>O método não substitui segurança. Tanto dados de GET quanto de POST devem ser validados no servidor.</p></section>
-                <section id="validacao"><p class="eyebrow">Qualidade dos dados</p><h2>Validar antes de utilizar</h2><p>Validar significa conferir se um valor está presente, possui formato permitido e atende às regras da aplicação.</p><pre><code>&lt;?php
-$usuario = strtolower(trim($_POST['usuario'] ?? ''));
+                <section id="requisicoes">
+                    <p class="eyebrow">Requisições HTTP</p>
+                    <h2>Diferença real entre GET, POST e uso de <code>filter_input()</code></h2>
+                    <div class="concept-grid">
+                        <div class="concept"><strong>GET (consulta)</strong><p>Envia parâmetros na URL (<code>?busca=php</code>). Pode ser salvo nos favoritos e compartilhado, tem limite de tamanho e <strong>não deve alterar dados</strong> no servidor.</p></div>
+                        <div class="concept"><strong>POST (envio/alteração)</strong><p>Envia dados no corpo da requisição HTTP. Suporta volumes maiores e é usado em cadastros, logins e alterações. Atenção: POST não criptografa os dados sozinho — quem protege o tráfego é o <strong>HTTPS</strong>.</p></div>
+                    </div>
+                    <p>Em vez de acessar <code>$_GET</code> e <code>$_POST</code> diretamente, uma boa prática em PHP é usar <code>filter_input()</code>, que lê e valida a entrada sem gerar avisos quando o campo não existe:</p>
+                    <pre><code>&lt;?php
+// Lê um parâmetro inteiro da URL (?pagina=2)
+$pagina = filter_input(INPUT_GET, 'pagina', FILTER_VALIDATE_INT) ?: 1;
 
-if (!preg_match('/^[a-z0-9._-]{3,30}$/', $usuario)) {
-    exit('Usuário inválido.');
-}</code></pre><div class="note"><strong>Regra importante:</strong> validações do navegador ajudam a pessoa usuária, mas somente a validação no servidor protege a aplicação.</div></section>
-                <section id="sessoes"><p class="eyebrow">Estado da aplicação</p><h2>Sessões</h2><p>HTTP não mantém memória entre páginas. Sessões permitem associar dados temporários a uma navegação, como a identificação de um usuário autenticado.</p><pre><code>&lt;?php
+// Lê e valida um e-mail enviado via POST
+$email = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
+
+if ($email === false || $email === null) {
+    exit('Informe um e-mail válido.');
+}
+?&gt;</code></pre>
+                </section>
+
+                <section id="simulacao">
+                    <p class="eyebrow">Simulação visual</p>
+                    <h2>Ida e volta de uma requisição GET e POST</h2>
+                    <p>Alterne entre as abas para comparar onde os dados viajam e como o PHP os trata.</p>
+                    <div class="sim-card" data-flow-sim="semana5"></div>
+                </section>
+
+                <section id="sessoes">
+                    <p class="eyebrow">Estado entre páginas</p>
+                    <h2>Sessões vs Cookies e <code>session_start()</code></h2>
+                    <p>O protocolo HTTP não guarda memória entre uma página e outra. Para manter informações durante a navegação, usamos <strong>sessões</strong> ou <strong>cookies</strong>:</p>
+                    <div class="concept-grid">
+                        <div class="concept"><strong>Sessões (<code>$_SESSION</code>)</strong><p>Os dados ficam armazenados no <strong>servidor</strong>. O navegador guarda apenas um código identificador (<code>PHPSESSID</code>). Ideal para login e carrinho.</p></div>
+                        <div class="concept"><strong>Cookies (<code>$_COOKIE</code>)</strong><p>Pequenos pares chave/valor salvos no <strong>navegador</strong> do usuário. Úteis para preferências não sensíveis (como idioma ou tema). Nunca guarde senhas em cookies.</p></div>
+                    </div>
+                    <pre><code>&lt;?php
+// session_start() precisa vir ANTES de qualquer HTML!
 session_start();
 
 $_SESSION['usuario'] = [
-    'id' =&gt; 10,
+    'id'   =&gt; 10,
     'nome' =&gt; 'Ana'
 ];
 
-echo $_SESSION['usuario']['nome'];</code></pre><p>Para encerrar, remova os dados da sessão e destrua a sessão quando necessário.</p></section>
-                <section id="mysql"><p class="eyebrow">Persistência</p><h2>Banco de dados relacional</h2><p>MySQL organiza dados em tabelas. Cada tabela possui colunas, registros e uma chave primária que identifica cada linha.</p><pre><code>CREATE TABLE tecnologias (
+// Exemplo de cookie de preferência (válido por 7 dias, HttpOnly)
+setcookie('idioma', 'pt-BR', [
+    'expires'  =&gt; time() + 60 * 60 * 24 * 7,
+    'path'     =&gt; '/',
+    'httponly' =&gt; true,
+    'samesite' =&gt; 'Lax'
+]);
+?&gt;</code></pre>
+                    <details class="callout-box callout-error">
+                        <summary>Erro comum: chamar session_start() depois de enviar HTML</summary>
+                        <div class="callout-body">
+                            <p>Se houver qualquer texto ou espaço antes de <code>&lt;?php session_start();</code>, o PHP emite <em>"Cannot send session cookie — headers already sent"</em>. Coloque <code>session_start()</code> sempre no topo do arquivo.</p>
+                        </div>
+                    </details>
+                </section>
+
+                <section id="mysql">
+                    <p class="eyebrow">Persistência relacional</p>
+                    <h2>Modelagem de tabelas, chaves e tipos do MySQL</h2>
+                    <p>No MySQL, os dados permanentes ficam em tabelas compostas por colunas tipadas. Escolher bem os tipos economiza espaço e evita dados inválidos:</p>
+                    <div class="concept-grid">
+                        <div class="concept"><strong><code>INT</code> / <code>DECIMAL(10,2)</code></strong><p><code>INT</code> para números inteiros (IDs, quantidades); <code>DECIMAL</code> para valores monetários sem erro de arredondamento.</p></div>
+                        <div class="concept"><strong><code>VARCHAR(n)</code> / <code>TEXT</code></strong><p><code>VARCHAR</code> para textos curtos com limite (nomes, e-mails); <code>TEXT</code> para descrições longas.</p></div>
+                        <div class="concept"><strong><code>DATE</code> / <code>TIMESTAMP</code></strong><p>Datas e carimbos de data/hora (ex.: <code>created_at</code>).</p></div>
+                        <div class="concept"><strong><code>PRIMARY KEY</code> e <code>FOREIGN KEY</code></strong><p>A chave primária identifica cada linha de forma única; a chave estrangeira conecta uma tabela a outra sem duplicar dados.</p></div>
+                    </div>
+                    <pre><code>CREATE TABLE categorias (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(80) NOT NULL,
-    categoria VARCHAR(40) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    nome VARCHAR(60) NOT NULL UNIQUE
 );
 
-INSERT INTO tecnologias (nome, categoria)
-VALUES ('PHP', 'Back-end');
-
-SELECT * FROM tecnologias ORDER BY nome;</code></pre><p>As operações principais são <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code> e <code>DELETE</code>.</p></section>
-                <section id="relacoes"><p class="eyebrow">Organização dos dados</p><h2>Chaves e relacionamentos</h2><p>A chave primária identifica cada registro sem depender de valores que podem se repetir. Quando uma tabela precisa apontar para outra, utiliza uma chave estrangeira. Assim, um projeto pode pertencer a uma categoria sem repetir todos os dados da categoria em cada linha.</p><pre><code>CREATE TABLE projetos (
+CREATE TABLE projetos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     titulo VARCHAR(120) NOT NULL,
+    descricao TEXT,
     categoria_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (categoria_id) REFERENCES categorias(id)
-);</code></pre><p>Antes de criar tabelas, determine o tipo de cada dado, quais campos são obrigatórios e quais relações existem. Use <code>VARCHAR</code> para textos curtos, <code>TEXT</code> para descrições maiores e <code>INT</code> para inteiros.</p><h3>Sessão não é banco de dados</h3><p>A sessão guarda temporariamente informações ligadas à navegação, como o identificador de quem entrou. O banco mantém registros que precisam continuar existindo depois que a sessão ou o navegador forem encerrados.</p><div class="note"><strong>Revise:</strong> compare GET e POST, explique por que ambos exigem validação, diferencie sessão de persistência e reconheça chave primária, chave estrangeira e as quatro operações de dados.</div></section>
-                <section class="practice" id="pratica"><p class="eyebrow">Prática sugerida</p><h2>Modele os dados do projeto</h2><ol><li>Identifique quais informações precisam permanecer salvas.</li><li>Crie uma tabela com chave primária e campos obrigatórios.</li><li>Insira alguns registros pelo phpMyAdmin.</li><li>Execute consultas de seleção, atualização e exclusão.</li><li>Registre o script de criação em um arquivo SQL.</li></ol></section>
-                <nav class="week-pagination" aria-label="Navegação entre semanas"><a href="semana-4.html">Semana 4: PHP e formulários</a><a href="semana-6.html">Semana 6: PHP e CRUD</a></nav>
+);
+
+-- Quatro operações essenciais de dados
+INSERT INTO categorias (nome) VALUES ('Back-end');
+SELECT id, nome FROM categorias ORDER BY nome ASC;</code></pre>
+                </section>
+
+                <section id="revisao" data-review-week="5">
+                    <p class="eyebrow">Síntese</p>
+                    <h2>Revise o que você aprendeu</h2>
+                    <div class="review-progress-bar"><span data-review-counter>Progresso da revisão: 0 de 6 itens marcados</span></div>
+                    <div class="review-checklist">
+                        <label class="review-item"><input type="checkbox"><div><strong>GET vs POST</strong><span>Escolha GET para consultas e POST para cadastros/alterações.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>filter_input()</strong><span>Leia e valide parâmetros de entrada com filtros nativos do PHP.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Sessões vs Cookies</strong><span>Distinga dados salvos no servidor (sessão) dos salvos no navegador (cookie).</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>session_start()</strong><span>Chame sempre no início do script, antes de qualquer saída HTML.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Tipos MySQL</strong><span>Use <code>INT</code>, <code>VARCHAR</code>, <code>TEXT</code>, <code>DECIMAL</code> e <code>TIMESTAMP</code> adequadamente.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Chaves PK e FK</strong><span>Relacione tabelas com chave primária e chave estrangeira.</span></div></label>
+                    </div>
+                </section>
+
+                <section id="minijogo">
+                    <p class="eyebrow">Minijogo da semana</p>
+                    <h2>GET ou POST? Classifique cada situação</h2>
+                    <div class="game-section" data-game-week="5"></div>
+                </section>
+
+                <section id="quiz">
+                    <p class="eyebrow">Teste seus conhecimentos</p>
+                    <h2>Quiz da Semana 5</h2>
+                    <div class="quiz-section" data-quiz-week="5"></div>
+                </section>
+
+                <section class="practice" id="pratica">
+                    <p class="eyebrow">Prática sugerida</p>
+                    <h2>Modele os dados do projeto</h2>
+                    <ol><li>Identifique quais tabelas o seu projeto precisa e defina colunas, tipos e <code>NOT NULL</code>.</li><li>Crie chaves primárias e pelo menos um relacionamento com <code>FOREIGN KEY</code>.</li><li>Salve o script em <code>database.sql</code> e teste <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code> e <code>DELETE</code> no phpMyAdmin.</li></ol>
+                </section>
+
+                <nav class="week-pagination" aria-label="Navegação entre semanas"><a href="semana-4.html">← Semana 4: PHP e formulários</a><a href="semana-6.html">Semana 6: PHP e CRUD →</a></nav>
             </article>
         </div>
     </main>

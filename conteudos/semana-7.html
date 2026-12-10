@@ -1,22 +1,70 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Semana 7 · CRUD e autenticação</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Semana 7 do curso Desenvolvimento Web Full Stack: autenticação, autorização, password_hash, password_verify, session_regenerate_id, logout correto, proteção de páginas e noção de CSRF.">
+    <title>Semana 7 · CRUD e autenticação</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <script>(function(){try{var t=localStorage.getItem('curso_php_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}}());</script>
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/css/tema.css">
+    <script src="../assets/js/tema.js" defer></script>
+    <script src="../assets/js/dados-curso.js" defer></script>
+    <script src="../assets/js/jogos.js" defer></script>
+    <script src="../assets/js/quiz.js" defer></script>
+</head>
 <body>
-    <header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Curso Full Stack</span></a><nav class="site-nav" aria-label="Navegação principal"><a href="../index.html#sobre">Sobre</a><a href="../index.html#programa">Programa</a><a href="../index.html#projeto">Projeto integrador</a><a class="nav-cta" href="semana-8.html">Próxima semana</a></nav></header>
+    <header class="site-header">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span><span>Curso Full Stack</span></a>
+        <nav class="site-nav" aria-label="Navegação principal"><a href="../index.html#sobre">Sobre</a><a href="../index.html#programa">Programa</a><a href="../index.html#projeto">Projeto integrador</a><a class="nav-cta" href="semana-8.html">Próxima semana</a></nav>
+    </header>
     <main>
-        <header class="content-hero"><a class="breadcrumb" href="../index.html#programa">Curso / Semana 7</a><h1>CRUD e autenticação</h1><p>Proteja o acesso à aplicação utilizando cadastro de usuários, senhas seguras, sessões e autorização.</p></header>
+        <header class="content-hero">
+            <a class="breadcrumb" href="../index.html#programa">Curso / Semana 7</a>
+            <h1>CRUD e autenticação</h1>
+            <p>Proteja o acesso à aplicação utilizando cadastro seguro de usuários, hash de senhas, sessões, controle de acesso e proteção contra CSRF.</p>
+        </header>
         <div class="study-layout">
-            <aside class="study-nav" aria-label="Nesta página"><strong>Nesta página</strong><a href="#conceitos">Conceitos</a><a href="#senhas">Senhas</a><a href="#login">Login</a><a href="#acesso">Acesso</a><a href="#ciclo">Ciclo da conta</a><a href="#pratica">Prática</a></aside>
+            <aside class="study-nav" aria-label="Nesta página">
+                <strong>Nesta página</strong>
+                <a href="#conceitos">Conceitos</a>
+                <a href="#senhas">Senhas e login</a>
+                <a href="#acesso">Proteção e logout</a>
+                <a href="#csrf">Noção de CSRF</a>
+                <a href="#simulacao">Simulação</a>
+                <a href="#revisao">Revisão</a>
+                <a href="#minijogo">Minijogo</a>
+                <a href="#quiz">Quiz</a>
+                <a href="#pratica">Prática</a>
+            </aside>
             <article class="study-article">
-                <section id="conceitos"><p class="eyebrow">Identidade e permissão</p><h2>Autenticação e autorização</h2><div class="concept-grid"><div class="concept"><strong>Autenticação</strong><p>Confirma quem está tentando entrar no sistema.</p></div><div class="concept"><strong>Autorização</strong><p>Define o que uma pessoa autenticada pode acessar ou alterar.</p></div><div class="concept"><strong>Sessão</strong><p>Mantém a identificação durante a navegação.</p></div><div class="concept"><strong>Perfil</strong><p>Agrupa permissões, como aluno e professor.</p></div></div></section>
-                <section id="senhas"><p class="eyebrow">Armazenamento seguro</p><h2>Nunca salve senhas em texto puro</h2><p>O banco deve armazenar somente o hash produzido por <code>password_hash()</code>. O valor original não deve ser recuperável.</p><pre><code>&lt;?php
+                <section id="conceitos">
+                    <p class="eyebrow">Identidade e permissão</p>
+                    <h2>Autenticação e autorização</h2>
+                    <div class="concept-grid">
+                        <div class="concept"><strong>Autenticação</strong><p>Confirma <em>quem</em> está tentando entrar no sistema (ex.: login com usuário e senha).</p></div>
+                        <div class="concept"><strong>Autorização</strong><p>Define <em>o que</em> uma pessoa autenticada pode acessar, editar ou excluir.</p></div>
+                        <div class="concept"><strong>Sessão</strong><p>Mantém a identificação do usuário durante a navegação entre páginas.</p></div>
+                        <div class="concept"><strong>Perfil</strong><p>Agrupa permissões (ex.: <code>aluno</code> e <code>professor</code>).</p></div>
+                    </div>
+                </section>
+
+                <section id="senhas">
+                    <p class="eyebrow">Armazenamento e verificação</p>
+                    <h2><code>password_hash()</code>, <code>password_verify()</code> e <code>session_regenerate_id()</code></h2>
+                    <p>Nunca salve senhas em texto puro (nem usando MD5/SHA1). Use <code>password_hash()</code> no cadastro: ele gera um <strong>hash de mão única</strong> com <em>salt</em> aleatório embutido — o valor original não é recuperável.</p>
+                    <pre><code>&lt;?php
+// 1. No cadastro: gera o hash seguro antes de gravar no banco
 $hash = password_hash($senha, PASSWORD_DEFAULT);
 
 $stmt = $pdo-&gt;prepare(
     'INSERT INTO usuarios (nome, usuario, senha_hash) VALUES (?, ?, ?)'
 );
-$stmt-&gt;execute([$nome, $usuario, $hash]);</code></pre></section>
-                <section id="login"><p class="eyebrow">Verificação</p><h2>Processo de login</h2><p>O sistema localiza o usuário e compara a senha informada com o hash armazenado.</p><pre><code>&lt;?php
+$stmt-&gt;execute([$nome, $usuario, $hash]);
+?&gt;</code></pre>
+                    <pre><code>&lt;?php
+// 2. No login: busca o usuário e verifica a senha contra o hash
 $stmt = $pdo-&gt;prepare(
     'SELECT id, nome, senha_hash, perfil FROM usuarios WHERE usuario = ?'
 );
@@ -24,34 +72,126 @@ $stmt-&gt;execute([$usuario]);
 $registro = $stmt-&gt;fetch();
 
 if ($registro &amp;&amp; password_verify($senha, $registro['senha_hash'])) {
-    session_regenerate_id(true);
+    session_regenerate_id(true); // evita ataque de fixação de sessão
     $_SESSION['usuario'] = [
-        'id' =&gt; $registro['id'],
-        'nome' =&gt; $registro['nome'],
+        'id'     =&gt; $registro['id'],
+        'nome'   =&gt; $registro['nome'],
         'perfil' =&gt; $registro['perfil']
     ];
-}</code></pre></section>
-                <section id="acesso"><p class="eyebrow">Páginas protegidas</p><h2>Controle de acesso</h2><pre><code>&lt;?php
+    header('Location: painel.php');
+    exit;
+}
+
+// Mensagem genérica evita revelar se o usuário existe no banco
+$erro = 'Usuário ou senha inválidos.';
+?&gt;</code></pre>
+                </section>
+
+                <section id="acesso">
+                    <p class="eyebrow">Páginas protegidas e saída</p>
+                    <h2>Proteção de páginas e logout correto</h2>
+                    <p>Toda página restrita deve conferir a sessão logo no topo (e encerrar com <code>exit</code> após redirecionar). Na saída, além de limpar <code>$_SESSION</code>, também removemos o cookie da sessão e chamamos <code>session_destroy()</code>.</p>
+                    <pre><code>&lt;?php
+// Proteção no início de uma página restrita
 session_start();
 
 if (!isset($_SESSION['usuario'])) {
     header('Location: login.php');
-    exit;
+    exit; // obrigatório para impedir que o HTML abaixo seja enviado!
 }
 
 if ($_SESSION['usuario']['perfil'] !== 'professor') {
     http_response_code(403);
     exit('Acesso não autorizado.');
-}</code></pre><div class="note"><strong>Privacidade:</strong> colete somente os dados necessários, encerre sessões corretamente e utilize HTTPS em produção.</div></section>
-                <section id="ciclo"><p class="eyebrow">Fluxo seguro</p><h2>Do cadastro à saída</h2><ol><li>No cadastro, valide nome, usuário e senha e impeça usuários duplicados.</li><li>Transforme a senha com <code>password_hash()</code> antes de gravá-la.</li><li>No login, localize o registro pelo usuário e compare com <code>password_verify()</code>.</li><li>Após o sucesso, regenere o identificador da sessão e armazene somente os dados necessários.</li><li>Em toda página protegida, verifique autenticação e permissão antes de executar ações.</li><li>Na saída, limpe os dados e destrua a sessão.</li></ol><pre><code>&lt;?php
+}
+?&gt;</code></pre>
+                    <pre><code>&lt;?php
+// logout.php — encerramento completo da sessão
 session_start();
 $_SESSION = [];
-session_destroy();
 
+if (ini_get('session.use_cookies')) {
+    $params = session_get_cookie_params();
+    setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+}
+
+session_destroy();
 header('Location: login.php');
-exit;</code></pre><p>Uma mensagem genérica como “usuário ou senha inválidos” evita revelar qual parte estava correta. Limites de tentativas, HTTPS e cookies de sessão configurados com segurança aumentam a proteção em produção.</p><div class="note"><strong>Revise:</strong> diferencie autenticação de autorização, explique por que hashes não são senhas criptografadas e descreva o papel da sessão no controle de acesso.</div></section>
-                <section class="practice" id="pratica"><p class="eyebrow">Prática sugerida</p><h2>Proteja o CRUD</h2><p>Crie cadastro e login utilizando somente nome, usuário e senha. Proteja as páginas de alteração e exclusão, implemente saída da conta e teste tentativas de acesso sem sessão.</p></section>
-                <nav class="week-pagination" aria-label="Navegação entre semanas"><a href="semana-6.html">Semana 6: PHP e CRUD</a><a href="semana-8.html">Semana 8: API REST</a></nav>
+exit;
+?&gt;</code></pre>
+                </section>
+
+                <section id="csrf">
+                    <p class="eyebrow">Defesa de formulários</p>
+                    <h2>Noção de CSRF e token de proteção</h2>
+                    <p><strong>CSRF (Cross-Site Request Forgery)</strong> é um ataque em que outro site engana o navegador de um usuário já logado para enviar um formulário (como excluir um registro ou trocar senha) sem que ele perceba. A defesa padrão é gerar um <strong>token secreto aleatório</strong> na sessão e validá-lo em todo <code>POST</code> com <code>hash_equals()</code>:</p>
+                    <pre><code>&lt;?php
+// Ao renderizar o formulário: cria o token uma vez na sessão
+session_start();
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+?&gt;
+&lt;form method="post" action="excluir.php"&gt;
+    &lt;input type="hidden" name="csrf_token" value="&lt;?= htmlspecialchars($_SESSION['csrf_token']) ?&gt;"&gt;
+    &lt;button type="submit"&gt;Excluir&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+                    <pre><code>&lt;?php
+// Ao processar o POST: confere o token recebido contra o da sessão
+$tokenRecebido = $_POST['csrf_token'] ?? '';
+if (!hash_equals($_SESSION['csrf_token'] ?? '', $tokenRecebido)) {
+    http_response_code(403);
+    exit('Requisição inválida (falha na verificação CSRF).');
+}
+?&gt;</code></pre>
+                    <details class="callout-box callout-error">
+                        <summary>Erro comum: usar === em vez de hash_equals() para tokens</summary>
+                        <div class="callout-body">
+                            <p><code>hash_equals()</code> compara strings em tempo constante, evitando ataques de temporização. É a boa prática recomendada no PHP para validar tokens CSRF.</p>
+                        </div>
+                    </details>
+                </section>
+
+                <section id="simulacao">
+                    <p class="eyebrow">Simulação visual</p>
+                    <h2>Fluxo completo de login seguro</h2>
+                    <p>Acompanhe todas as verificações de segurança executadas no servidor durante o login.</p>
+                    <div class="sim-card" data-flow-sim="semana7"></div>
+                </section>
+
+                <section id="revisao" data-review-week="7">
+                    <p class="eyebrow">Síntese</p>
+                    <h2>Revise o que você aprendeu</h2>
+                    <div class="review-progress-bar"><span data-review-counter>Progresso da revisão: 0 de 6 itens marcados</span></div>
+                    <div class="review-checklist">
+                        <label class="review-item"><input type="checkbox"><div><strong>Autenticação vs Autorização</strong><span>Distinga confirmar identidade de verificar permissões de perfil.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Hash de senhas</strong><span>Use <code>password_hash()</code> no cadastro e <code>password_verify()</code> no login.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Sessão segura</strong><span>Chame <code>session_regenerate_id(true)</code> após autenticar.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Proteção de páginas</strong><span>Redirecione com <code>header()</code> + <code>exit</code> e retorne <code>403</code> quando faltar perfil.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Logout completo</strong><span>Limpe <code>$_SESSION</code>, invalide o cookie e chame <code>session_destroy()</code>.</span></div></label>
+                        <label class="review-item"><input type="checkbox"><div><strong>Proteção CSRF</strong><span>Gere token com <code>random_bytes()</code> e valide com <code>hash_equals()</code>.</span></div></label>
+                    </div>
+                </section>
+
+                <section id="minijogo">
+                    <p class="eyebrow">Minijogo da semana</p>
+                    <h2>Seguro ou vulnerável? Avalie o código de login</h2>
+                    <div class="game-section" data-game-week="7"></div>
+                </section>
+
+                <section id="quiz">
+                    <p class="eyebrow">Teste seus conhecimentos</p>
+                    <h2>Quiz da Semana 7</h2>
+                    <div class="quiz-section" data-quiz-week="7"></div>
+                </section>
+
+                <section class="practice" id="pratica">
+                    <p class="eyebrow">Prática sugerida</p>
+                    <h2>Proteja o CRUD do projeto</h2>
+                    <p>Crie cadastro e login com <code>password_hash()</code> e <code>password_verify()</code>, proteja as páginas de criação, edição e exclusão, inclua token CSRF nos formulários POST e teste o logout completo.</p>
+                </section>
+
+                <nav class="week-pagination" aria-label="Navegação entre semanas"><a href="semana-6.html">← Semana 6: PHP e CRUD</a><a href="semana-8.html">Semana 8: API REST →</a></nav>
             </article>
         </div>
     </main>
